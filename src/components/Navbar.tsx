@@ -1,0 +1,542 @@
+import { useState, useRef, useEffect } from 'react';
+import {
+  ChevronDown,
+  Menu,
+  X,
+  Share2,
+  Megaphone,
+  Target,
+  Users,
+  TrendingUp,
+  Search,
+  Layers,
+  PenTool,
+  FileText,
+  Film,
+  Clapperboard,
+  Globe,
+  Code2,
+  MessageCircle,
+  ArrowUpRight,
+  Phone,
+} from 'lucide-react';
+import { siteConfig } from '../config/siteConfig';
+import { SERVICES_MEGA_MENU, INDUSTRIES_DATA } from '../data/agencyData';
+import { trackCtaInteraction } from '../lib/analytics';
+
+interface NavbarProps {
+  activeSection: string;
+  onNavigateSection: (sectionId: string) => void;
+  onSelectService: (serviceId: string) => void;
+  onSelectWorksTab: (tab: 'projects' | 'industries' | 'projectx', industryId?: string) => void;
+  isAdminRoute: boolean;
+  onExitAdmin: () => void;
+}
+
+const iconMap: Record<string, typeof Share2> = {
+  Share2,
+  Megaphone,
+  Target,
+  Users,
+  TrendingUp,
+  Search,
+  Layers,
+  PenTool,
+  FileText,
+  Film,
+  Clapperboard,
+  Globe,
+  Code2,
+  MessageCircle,
+};
+
+export function Navbar({
+  activeSection,
+  onNavigateSection,
+  onSelectService,
+  onSelectWorksTab,
+  isAdminRoute,
+  onExitAdmin,
+}: NavbarProps) {
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const [worksOpen, setWorksOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSubmenu, setMobileSubmenu] = useState<'services' | 'works' | null>(null);
+
+  const navRef = useRef<HTMLElement | null>(null);
+  const closeTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setServicesOpen(false);
+        setWorksOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setServicesOpen(false);
+        setWorksOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
+
+  const clearHoverTimeout = () => {
+    if (closeTimeoutRef.current) {
+      window.clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+  };
+
+  const scheduleClose = (setter: (v: boolean) => void) => {
+    clearHoverTimeout();
+    closeTimeoutRef.current = window.setTimeout(() => setter(false), 180);
+  };
+
+  const handleNavClick = (sectionId: string) => {
+    setServicesOpen(false);
+    setWorksOpen(false);
+    setMobileOpen(false);
+    if (isAdminRoute) {
+      onExitAdmin();
+      window.setTimeout(() => onNavigateSection(sectionId), 60);
+    } else {
+      onNavigateSection(sectionId);
+    }
+  };
+
+  const handleServicePick = (serviceId: string) => {
+    setServicesOpen(false);
+    setMobileOpen(false);
+    if (isAdminRoute) onExitAdmin();
+    onSelectService(serviceId);
+    onNavigateSection('services');
+  };
+
+  const handleWorksPick = (tab: 'projects' | 'industries' | 'projectx', industryId?: string) => {
+    setWorksOpen(false);
+    setMobileOpen(false);
+    if (isAdminRoute) onExitAdmin();
+    onSelectWorksTab(tab, industryId);
+    onNavigateSection('works');
+  };
+
+  const navButtonClass = (section: string) =>
+    `px-2.5 py-1.5 text-xs font-medium tracking-wider uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+      !isAdminRoute && activeSection === section
+        ? 'text-white border-b border-[#ED292E]'
+        : 'text-[#A0A0A0] hover:text-white'
+    }`;
+
+  return (
+    <header
+      ref={navRef}
+      className="fixed top-0 left-0 right-0 z-50 bg-[#090909]/95 border-b border-[#292929]"
+    >
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-6">
+        {/* Zone 1: Brand Logo & Wordmark */}
+        <button
+          type="button"
+          onClick={() => handleNavClick('home')}
+          className="flex items-center gap-3 text-left shrink-0 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ED292E] rounded-lg"
+          aria-label="Beacher Media Works Home"
+        >
+          <span className="inline-flex items-center justify-center bg-white rounded-md p-1 h-9 w-9 shrink-0">
+            <img
+              src={siteConfig.logoPath}
+              alt="Beacher Media Works Logo"
+              className="h-full w-full object-contain"
+              referrerPolicy="no-referrer"
+            />
+          </span>
+          <span className="font-display font-semibold text-base tracking-tight text-white whitespace-nowrap">
+            Beacher Media Works
+          </span>
+        </button>
+
+        {/* Zone 2: Exact Main Navigation */}
+        <nav className="hidden lg:flex items-center gap-4 xl:gap-6" aria-label="Main Navigation">
+          <button type="button" onClick={() => handleNavClick('home')} className={navButtonClass('home')}>
+            HOME
+          </button>
+
+          <button type="button" onClick={() => handleNavClick('about')} className={navButtonClass('about')}>
+            ABOUT
+          </button>
+
+          {/* SERVICES – MEGA MENU */}
+          <div
+            className="relative"
+            onMouseEnter={() => {
+              clearHoverTimeout();
+              setWorksOpen(false);
+              setServicesOpen(true);
+            }}
+            onMouseLeave={() => scheduleClose(setServicesOpen)}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setWorksOpen(false);
+                setServicesOpen((prev) => !prev);
+              }}
+              aria-expanded={servicesOpen}
+              className={`${navButtonClass('services')} inline-flex items-center gap-1`}
+            >
+              <span>SERVICES</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                  servicesOpen ? 'rotate-180 text-[#ED292E]' : ''
+                }`}
+              />
+            </button>
+
+            {servicesOpen && (
+              <div
+                className="fixed left-1/2 -translate-x-1/2 top-16 w-[min(1120px,94vw)] bg-[#141414] border border-[#292929] rounded-b-2xl shadow-2xl p-6 lg:p-8 z-50"
+                onMouseEnter={clearHoverTimeout}
+                onMouseLeave={() => scheduleClose(setServicesOpen)}
+              >
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                  {SERVICES_MEGA_MENU.map((group) => (
+                    <div key={group.category} className="space-y-3">
+                      <div className="pb-2 border-b border-[#292929] flex items-center justify-between">
+                        <h3 className="font-display text-xs font-semibold uppercase tracking-widest text-[#ED292E]">
+                          {group.category}
+                        </h3>
+                      </div>
+                      <ul className="space-y-1">
+                        {group.items.map((item) => {
+                          const Icon = iconMap[item.iconName] || Layers;
+                          return (
+                            <li key={item.title}>
+                              <button
+                                type="button"
+                                onClick={() => handleServicePick(item.serviceId)}
+                                className="w-full text-left p-2.5 rounded-lg hover:bg-[#1B1B1B] transition-colors flex items-start gap-3 group cursor-pointer"
+                              >
+                                <Icon className="w-4 h-4 text-[#A0A0A0] group-hover:text-[#ED292E] mt-0.5 shrink-0 transition-colors" />
+                                <div>
+                                  <div className="text-sm font-medium text-white group-hover:text-[#ED292E] transition-colors">
+                                    {item.title}
+                                  </div>
+                                  <div className="text-xs text-[#A0A0A0] leading-relaxed mt-0.5">
+                                    {item.description}
+                                  </div>
+                                </div>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-6 pt-4 border-t border-[#292929] flex items-center justify-between text-xs text-[#A0A0A0]">
+                  <span>Basic Starter Package from ₹16,000 · Meta & Google Ads Management ₹2,000/campaign</span>
+                  <button
+                    type="button"
+                    onClick={() => handleNavClick('services')}
+                    className="text-white hover:text-[#ED292E] font-medium inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                  >
+                    View All Services & Packages
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* OUR WORKS – SUB NAVIGATION */}
+          <div
+            className="relative"
+            onMouseEnter={() => {
+              clearHoverTimeout();
+              setServicesOpen(false);
+              setWorksOpen(true);
+            }}
+            onMouseLeave={() => scheduleClose(setWorksOpen)}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setServicesOpen(false);
+                setWorksOpen((prev) => !prev);
+              }}
+              aria-expanded={worksOpen}
+              className={`${navButtonClass('works')} inline-flex items-center gap-1`}
+            >
+              <span>OUR WORKS</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                  worksOpen ? 'rotate-180 text-[#ED292E]' : ''
+                }`}
+              />
+            </button>
+
+            {worksOpen && (
+              <div
+                className="absolute left-0 top-full mt-2 w-80 bg-[#141414] border border-[#292929] rounded-xl shadow-2xl p-4 z-50"
+                onMouseEnter={clearHoverTimeout}
+                onMouseLeave={() => scheduleClose(setWorksOpen)}
+              >
+                <div className="space-y-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleWorksPick('projects')}
+                    className="w-full text-left p-3 rounded-lg hover:bg-[#1B1B1B] transition-colors cursor-pointer group"
+                  >
+                    <div className="text-sm font-semibold text-white group-hover:text-[#ED292E] flex items-center justify-between">
+                      <span>Projects</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
+                    </div>
+                    <p className="text-xs text-[#A0A0A0] mt-0.5">
+                      Verified client portfolio & live brand websites
+                    </p>
+                  </button>
+
+                  <div className="p-3 rounded-lg bg-[#1B1B1B]/60 border border-[#292929]/70">
+                    <button
+                      type="button"
+                      onClick={() => handleWorksPick('industries')}
+                      className="w-full text-left text-sm font-semibold text-white hover:text-[#ED292E] flex items-center justify-between cursor-pointer"
+                    >
+                      <span>Industries</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
+                    </button>
+                    <div className="mt-2 grid grid-cols-2 gap-1.5">
+                      {INDUSTRIES_DATA.map((ind) => (
+                        <button
+                          key={ind.id}
+                          type="button"
+                          onClick={() => handleWorksPick('industries', ind.id)}
+                          className="text-left text-xs text-[#A0A0A0] hover:text-white py-1 px-2 rounded hover:bg-[#292929]/60 transition-colors cursor-pointer"
+                        >
+                          {ind.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleWorksPick('projectx')}
+                    className="w-full text-left p-3 rounded-lg hover:bg-[#1B1B1B] transition-colors cursor-pointer group"
+                  >
+                    <div className="text-sm font-semibold text-white group-hover:text-[#ED292E] flex items-center justify-between">
+                      <span>ProjectX</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
+                    </div>
+                    <p className="text-xs text-[#A0A0A0] mt-0.5">
+                      Dedicated ProjectX showcase
+                    </p>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <button type="button" onClick={() => handleNavClick('review')} className={navButtonClass('review')}>
+            REVIEW
+          </button>
+
+          <button type="button" onClick={() => handleNavClick('faq')} className={navButtonClass('faq')}>
+            FAQ
+          </button>
+
+          <button type="button" onClick={() => handleNavClick('contact')} className={navButtonClass('contact')}>
+            CONTACT
+          </button>
+        </nav>
+
+        {/* Zone 3: Single Primary Action & Mobile Drawer Trigger */}
+        <div className="flex items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              trackCtaInteraction('Navbar Let’s Talk', activeSection);
+              handleNavClick('contact');
+            }}
+            className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#ED292E] hover:bg-[#d12025] text-white text-xs font-semibold tracking-wide transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <span>Let&apos;s Talk</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="lg:hidden p-2 rounded-lg border border-[#292929] bg-[#141414] text-white hover:border-[#ED292E] transition-colors cursor-pointer"
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileOpen && (
+        <div className="lg:hidden bg-[#090909] border-t border-[#292929] max-h-[82vh] overflow-y-auto px-5 py-6 space-y-4">
+          <div className="flex flex-col space-y-2">
+            <button
+              type="button"
+              onClick={() => handleNavClick('home')}
+              className="text-left py-2.5 px-3 rounded-lg text-sm font-medium text-white hover:bg-[#141414] cursor-pointer"
+            >
+              HOME
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNavClick('about')}
+              className="text-left py-2.5 px-3 rounded-lg text-sm font-medium text-white hover:bg-[#141414] cursor-pointer"
+            >
+              ABOUT
+            </button>
+
+            <div className="rounded-lg border border-[#292929] bg-[#141414]">
+              <button
+                type="button"
+                onClick={() =>
+                  setMobileSubmenu((prev) => (prev === 'services' ? null : 'services'))
+                }
+                className="w-full flex items-center justify-between py-2.5 px-3 text-sm font-medium text-white cursor-pointer"
+              >
+                <span>SERVICES</span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${
+                    mobileSubmenu === 'services' ? 'rotate-180 text-[#ED292E]' : ''
+                  }`}
+                />
+              </button>
+              {mobileSubmenu === 'services' && (
+                <div className="px-3 pb-3 space-y-4 border-t border-[#292929] pt-3">
+                  {SERVICES_MEGA_MENU.map((cat) => (
+                    <div key={cat.category}>
+                      <div className="text-xs font-semibold text-[#ED292E] uppercase tracking-wider mb-1.5">
+                        {cat.category}
+                      </div>
+                      <div className="space-y-1">
+                        {cat.items.map((item) => (
+                          <button
+                            key={item.title}
+                            type="button"
+                            onClick={() => handleServicePick(item.serviceId)}
+                            className="block w-full text-left text-xs text-[#A0A0A0] hover:text-white py-1.5 cursor-pointer"
+                          >
+                            {item.title}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-lg border border-[#292929] bg-[#141414]">
+              <button
+                type="button"
+                onClick={() =>
+                  setMobileSubmenu((prev) => (prev === 'works' ? null : 'works'))
+                }
+                className="w-full flex items-center justify-between py-2.5 px-3 text-sm font-medium text-white cursor-pointer"
+              >
+                <span>OUR WORKS</span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${
+                    mobileSubmenu === 'works' ? 'rotate-180 text-[#ED292E]' : ''
+                  }`}
+                />
+              </button>
+              {mobileSubmenu === 'works' && (
+                <div className="px-3 pb-3 space-y-2 border-t border-[#292929] pt-3">
+                  <button
+                    type="button"
+                    onClick={() => handleWorksPick('projects')}
+                    className="block w-full text-left text-sm text-white hover:text-[#ED292E] py-1 cursor-pointer"
+                  >
+                    Projects
+                  </button>
+                  <div className="space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => handleWorksPick('industries')}
+                      className="block w-full text-left text-sm text-white hover:text-[#ED292E] py-1 cursor-pointer"
+                    >
+                      Industries
+                    </button>
+                    <div className="pl-3 grid grid-cols-2 gap-1">
+                      {INDUSTRIES_DATA.map((ind) => (
+                        <button
+                          key={ind.id}
+                          type="button"
+                          onClick={() => handleWorksPick('industries', ind.id)}
+                          className="text-left text-xs text-[#A0A0A0] hover:text-white py-1 cursor-pointer"
+                        >
+                          {ind.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleWorksPick('projectx')}
+                    className="block w-full text-left text-sm text-white hover:text-[#ED292E] py-1 cursor-pointer"
+                  >
+                    ProjectX
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleNavClick('review')}
+              className="text-left py-2.5 px-3 rounded-lg text-sm font-medium text-white hover:bg-[#141414] cursor-pointer"
+            >
+              REVIEW
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNavClick('faq')}
+              className="text-left py-2.5 px-3 rounded-lg text-sm font-medium text-white hover:bg-[#141414] cursor-pointer"
+            >
+              FAQ
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNavClick('contact')}
+              className="text-left py-2.5 px-3 rounded-lg text-sm font-medium text-white hover:bg-[#141414] cursor-pointer"
+            >
+              CONTACT
+            </button>
+          </div>
+
+          <div className="pt-4 border-t border-[#292929] flex flex-col sm:flex-row gap-3">
+            <a
+              href={siteConfig.contact.callUrl}
+              className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border border-[#292929] bg-[#141414] text-sm font-medium text-white"
+            >
+              <Phone className="w-4 h-4 text-[#ED292E]" />
+              <span>{siteConfig.contact.phoneDisplay}</span>
+            </a>
+            <a
+              href={siteConfig.contact.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#ED292E] text-sm font-semibold text-white"
+            >
+              <span>WhatsApp Us</span>
+            </a>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

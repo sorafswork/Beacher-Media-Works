@@ -1,0 +1,313 @@
+import { useState } from 'react';
+import { ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
+import {
+  DEDICATED_SERVICES,
+  PACKAGES_DATA,
+  AD_MANAGEMENT_CHARGES,
+} from '../../data/agencyData';
+import { siteConfig } from '../../config/siteConfig';
+import { trackCtaInteraction } from '../../lib/analytics';
+
+interface ServicesSectionProps {
+  selectedServiceId: string;
+  onSelectServiceId: (id: string) => void;
+  onEnquireService: (serviceTitle: string) => void;
+}
+
+type CategoryFilter = 'All' | 'Digital Marketing' | 'Creative & Content' | 'Digital Solutions';
+
+const CATEGORIES: CategoryFilter[] = [
+  'All',
+  'Digital Marketing',
+  'Creative & Content',
+  'Digital Solutions',
+];
+
+export function ServicesSection({
+  selectedServiceId,
+  onSelectServiceId,
+  onEnquireService,
+}: ServicesSectionProps) {
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('All');
+
+  const filteredServices =
+    categoryFilter === 'All'
+      ? DEDICATED_SERVICES
+      : DEDICATED_SERVICES.filter((s) => s.category === categoryFilter);
+
+  const activeService =
+    DEDICATED_SERVICES.find((s) => s.id === selectedServiceId) || DEDICATED_SERVICES[0];
+
+  return (
+    <section
+      id="services"
+      data-scene="services"
+      className="relative py-24 lg:py-32 border-t border-[#292929] bg-[#141414]/85"
+    >
+      <div className="max-w-[1440px] mx-auto px-6 lg:px-12 space-y-16">
+        {/* Header & Category Filter */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="max-w-2xl space-y-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ED292E]">
+              Scene 03 · Digital Marketing System
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
+              Ten connected capabilities working as one growth engine.
+            </h2>
+            <p className="text-base text-[#A0A0A0] leading-relaxed">
+              Every service operates inside a unified creative and performance architecture—from brand
+              design and video production to search visibility and WhatsApp conversion.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategoryFilter(cat)}
+                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  categoryFilter === cat
+                    ? 'bg-[#ED292E] text-white'
+                    : 'bg-[#1B1B1B] text-[#A0A0A0] hover:text-white border border-[#292929]'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Interactive Split: 10-Service Selector + Active Service Detail Studio */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left: Service Index List */}
+          <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+            {filteredServices.map((service) => {
+              const isSelected = service.id === activeService.id;
+              return (
+                <button
+                  key={service.id}
+                  type="button"
+                  onClick={() => onSelectServiceId(service.id)}
+                  className={`w-full text-left px-4 py-3.5 rounded-xl border transition-all flex items-center justify-between gap-4 cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#1B1B1B] border-[#ED292E] text-white'
+                      : 'bg-[#090909]/70 border-[#292929] text-[#A0A0A0] hover:text-white hover:border-[#444]'
+                  }`}
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <span
+                      className={`font-mono-tabular text-xs font-semibold ${
+                        isSelected ? 'text-[#ED292E]' : 'text-[#666]'
+                      }`}
+                    >
+                      {service.index}
+                    </span>
+                    <span className="text-sm font-semibold truncate">{service.title}</span>
+                  </div>
+                  <span className="text-[11px] text-[#A0A0A0] hidden sm:inline shrink-0">
+                    {service.category}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right: Active Service Deep Detail */}
+          <div className="lg:col-span-7 rounded-2xl bg-[#1B1B1B] border border-[#292929] overflow-hidden">
+            {/* Production Studio Visual Strip */}
+            <div className="relative h-52 sm:h-64 overflow-hidden border-b border-[#292929] bg-[#090909]">
+              <img
+                src={siteConfig.studioImage}
+                alt="Beacher Media Works Creative Studio"
+                className="w-full h-full object-cover opacity-70"
+                referrerPolicy="no-referrer"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1B1B1B] via-[#1B1B1B]/40 to-transparent" />
+              <div className="absolute bottom-5 left-6 right-6 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <div className="text-xs font-medium text-[#ED292E] mb-1">
+                    {activeService.index} · {activeService.category}
+                  </div>
+                  <h3 className="font-display text-2xl sm:text-3xl font-bold text-white">
+                    {activeService.title}
+                  </h3>
+                </div>
+                <span className="text-xs text-[#A0A0A0]">{activeService.visualMotif}</span>
+              </div>
+            </div>
+
+            <div className="p-6 sm:p-8 space-y-6">
+              <p className="text-base text-[#A0A0A0] leading-relaxed">
+                {activeService.shortDescription}
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                <div className="space-y-3">
+                  <h4 className="font-display text-xs font-semibold uppercase tracking-wider text-white">
+                    Core Deliverables
+                  </h4>
+                  <ul className="space-y-2.5">
+                    {activeService.deliverables.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2.5 text-sm text-[#A0A0A0] leading-relaxed"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-[#ED292E] mt-0.5 shrink-0" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="space-y-3">
+                  <h4 className="font-display text-xs font-semibold uppercase tracking-wider text-white">
+                    Business Benefits
+                  </h4>
+                  <ul className="space-y-2.5">
+                    {activeService.benefits.map((benefit) => (
+                      <li
+                        key={benefit}
+                        className="flex items-start gap-2.5 text-sm text-[#A0A0A0] leading-relaxed"
+                      >
+                        <Sparkles className="w-4 h-4 text-white/70 mt-0.5 shrink-0" />
+                        <span>{benefit}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-[#292929] flex flex-wrap items-center justify-between gap-4">
+                <span className="text-xs text-[#A0A0A0]">
+                  Available standalone or integrated into custom monthly retainers
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackCtaInteraction(`Enquire Service: ${activeService.title}`, '/services');
+                    onEnquireService(activeService.title);
+                  }}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#ED292E] hover:bg-[#d12025] text-white text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <span>Enquire About {activeService.title}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Packages & Advertising Management Fees */}
+        <div id="packages" className="pt-8 border-t border-[#292929] space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ED292E] mb-2">
+                Packages &amp; Pricing
+              </p>
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-white">
+                Transparent retainers and campaign management.
+              </h3>
+            </div>
+            <p className="text-xs text-[#A0A0A0] max-w-md">
+              Agency management fees are strictly separate from advertising media budgets paid directly to Meta or Google.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {PACKAGES_DATA.map((pkg) => (
+              <div
+                key={pkg.id}
+                className={`rounded-2xl p-6 sm:p-7 border flex flex-col justify-between ${
+                  pkg.highlighted
+                    ? 'bg-[#1B1B1B] border-[#ED292E]/70'
+                    : 'bg-[#090909] border-[#292929]'
+                }`}
+              >
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="font-display text-xl font-bold text-white">{pkg.name}</h4>
+                    <div className="mt-3 flex items-baseline gap-2">
+                      <span className="font-display text-3xl font-bold text-white font-mono-tabular">
+                        {pkg.priceDisplay}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#A0A0A0] mt-1">{pkg.billingNote}</p>
+                  </div>
+
+                  <p className="text-sm text-[#A0A0A0] leading-relaxed">{pkg.description}</p>
+
+                  <ul className="space-y-2.5 pt-2 border-t border-[#292929]">
+                    {pkg.deliverables.map((del) => (
+                      <li key={del} className="flex items-start gap-2.5 text-sm text-white/90">
+                        <CheckCircle2 className="w-4 h-4 text-[#ED292E] mt-0.5 shrink-0" />
+                        <span>{del}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackCtaInteraction(`Enquire Package: ${pkg.name}`, '/packages');
+                    onEnquireService(pkg.name);
+                  }}
+                  className={`mt-6 w-full py-3 px-4 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    pkg.highlighted
+                      ? 'bg-[#ED292E] hover:bg-[#d12025] text-white'
+                      : 'bg-[#1B1B1B] hover:bg-[#242424] border border-[#292929] text-white'
+                  }`}
+                >
+                  Enquire About {pkg.name}
+                </button>
+              </div>
+            ))}
+
+            {/* Advertising Management Charges */}
+            <div className="rounded-2xl p-6 sm:p-7 bg-[#090909] border border-[#292929] flex flex-col justify-between">
+              <div className="space-y-5">
+                <div>
+                  <h4 className="font-display text-xl font-bold text-white">
+                    Advertising Management Charges
+                  </h4>
+                  <p className="text-xs text-[#A0A0A0] mt-1">
+                    Dedicated campaign fee · Media budget billed separately by ad platform
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  {AD_MANAGEMENT_CHARGES.map((charge) => (
+                    <div
+                      key={charge.platform}
+                      className="p-4 rounded-xl bg-[#141414] border border-[#292929] space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-white">{charge.platform}</span>
+                        <span className="text-sm font-bold text-[#ED292E] font-mono-tabular whitespace-nowrap">
+                          {charge.fee}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#A0A0A0] leading-relaxed">{charge.scope}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  trackCtaInteraction('Enquire Ad Management', '/packages');
+                  onEnquireService('Digital Advertising');
+                }}
+                className="mt-6 w-full py-3 px-4 rounded-lg bg-[#1B1B1B] hover:bg-[#242424] border border-[#292929] text-white text-xs font-semibold transition-colors cursor-pointer"
+              >
+                Launch an Ad Campaign
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
