@@ -1,4 +1,5 @@
 import { useState, useEffect, type FormEvent } from 'react';
+import { motion } from 'motion/react';
 import { Phone, MessageCircle, Send, CheckCircle2, AlertCircle } from 'lucide-react';
 import { siteConfig } from '../../config/siteConfig';
 import { DEDICATED_SERVICES } from '../../data/agencyData';
@@ -93,12 +94,18 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
     <section
       id="contact"
       data-scene="contact"
-      className="relative py-24 lg:py-32 border-t border-[#292929] bg-[#141414]/90"
+      className="relative py-24 lg:py-32 border-t border-[#292929] bg-[#141414]/75"
     >
       <div className="max-w-[1440px] mx-auto px-6 lg:px-12 space-y-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left Column: Direct Call, WhatsApp & Brand Closing */}
-          <div className="lg:col-span-5 space-y-8">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-5 space-y-8"
+          >
             <div className="space-y-4">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ED292E]">
                 Scene 07 · Connection
@@ -152,10 +159,16 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                 <span className="text-xs font-semibold text-white">Call Now</span>
               </a>
             </div>
-          </div>
+          </motion.div>
 
           {/* Right Column: Contact Form */}
-          <div className="lg:col-span-7">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-7"
+          >
             <form
               onSubmit={handleSubmit}
               className="rounded-2xl bg-[#090909] border border-[#292929] p-6 sm:p-8 space-y-5"
@@ -251,7 +264,6 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                   <option value="Supermarket Marketing">Supermarket Marketing</option>
                   <option value="Education Marketing">Education Marketing</option>
                   <option value="Healthcare Marketing">Healthcare Marketing</option>
-                  <option value="ProjectX Information">ProjectX Information</option>
                 </select>
               </div>
 
@@ -298,24 +310,24 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                 <span>{submitting ? 'Sending Enquiry...' : 'Submit Enquiry'}</span>
               </button>
             </form>
-          </div>
+          </motion.div>
         </div>
 
-        {/* Closing Signature: Beacher Media Works Logo & Tagline */}
-        <div className="pt-12 border-t border-[#292929] flex flex-col items-center text-center space-y-4">
-          <div className="bg-white rounded-xl p-3 w-20 h-20 flex items-center justify-center border border-[#292929]">
-            <img
-              src={siteConfig.logoPath}
-              alt="Beacher Media Works"
-              className="w-full h-full object-contain"
-              referrerPolicy="no-referrer"
-            />
-          </div>
-          <div>
-            <div className="font-display text-lg font-bold text-white">{siteConfig.companyName}</div>
-            <div className="text-sm text-[#ED292E] font-medium mt-0.5">{siteConfig.tagline}</div>
-          </div>
-        </div>
+        {/* Closing Signature: Transparent Beacher Media Works Logo & Tagline */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="pt-12 border-t border-[#292929] flex flex-col items-center text-center space-y-3"
+        >
+          <img
+            src={siteConfig.logoPath}
+            alt="Beacher Media Works"
+            className="h-24 w-auto object-contain"
+            referrerPolicy="no-referrer"
+          />
+        </motion.div>
       </div>
     </section>
   );

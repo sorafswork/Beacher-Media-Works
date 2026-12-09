@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'motion/react';
 import { ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
 import {
   DEDICATED_SERVICES,
@@ -42,11 +43,17 @@ export function ServicesSection({
     <section
       id="services"
       data-scene="services"
-      className="relative py-24 lg:py-32 border-t border-[#292929] bg-[#141414]/85"
+      className="relative py-24 lg:py-32 border-t border-[#292929] bg-[#141414]/75"
     >
       <div className="max-w-[1440px] mx-auto px-6 lg:px-12 space-y-16">
         {/* Header & Category Filter */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6"
+        >
           <div className="max-w-2xl space-y-4">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ED292E]">
               Scene 03 · Digital Marketing System
@@ -76,10 +83,16 @@ export function ServicesSection({
               </button>
             ))}
           </div>
-        </div>
+        </motion.div>
 
         {/* Interactive Split: 10-Service Selector + Active Service Detail Studio */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ duration: 0.65, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+        >
           {/* Left: Service Index List */}
           <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
             {filteredServices.map((service) => {
@@ -196,12 +209,19 @@ export function ServicesSection({
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Packages & Advertising Management Fees */}
-        <div id="packages" className="pt-8 border-t border-[#292929] space-y-8">
+        <motion.div
+          id="packages"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          className="pt-8 border-t border-[#292929] space-y-8"
+        >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ED292E] mb-2">
                 Packages &amp; Pricing
               </p>
@@ -209,69 +229,77 @@ export function ServicesSection({
                 Transparent retainers and campaign management.
               </h3>
             </div>
-            <p className="text-xs text-[#A0A0A0] max-w-md">
+            <p className="text-xs text-[#A0A0A0] max-w-md leading-relaxed">
               Agency management fees are strictly separate from advertising media budgets paid directly to Meta or Google.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
             {PACKAGES_DATA.map((pkg) => (
               <div
                 key={pkg.id}
-                className={`rounded-2xl p-6 sm:p-7 border flex flex-col justify-between ${
+                className={`rounded-2xl p-6 sm:p-7 border flex flex-col justify-between h-full min-w-0 overflow-hidden ${
                   pkg.highlighted
                     ? 'bg-[#1B1B1B] border-[#ED292E]/70'
                     : 'bg-[#090909] border-[#292929]'
                 }`}
               >
-                <div className="space-y-4">
-                  <div>
-                    <h4 className="font-display text-xl font-bold text-white">{pkg.name}</h4>
-                    <div className="mt-3 flex items-baseline gap-2">
+                <div className="flex-1 flex flex-col space-y-5 min-w-0">
+                  <div className="min-w-0">
+                    <h4 className="font-display text-xl font-bold text-white leading-snug break-words">
+                      {pkg.name}
+                    </h4>
+                    <div className="mt-3 flex flex-wrap items-baseline gap-2">
                       <span className="font-display text-3xl font-bold text-white font-mono-tabular">
                         {pkg.priceDisplay}
                       </span>
                     </div>
-                    <p className="text-xs text-[#A0A0A0] mt-1">{pkg.billingNote}</p>
+                    <p className="text-xs text-[#A0A0A0] mt-1.5 leading-relaxed break-words">
+                      {pkg.billingNote}
+                    </p>
                   </div>
 
-                  <p className="text-sm text-[#A0A0A0] leading-relaxed">{pkg.description}</p>
+                  <p className="text-sm text-[#A0A0A0] leading-relaxed break-words">
+                    {pkg.description}
+                  </p>
 
-                  <ul className="space-y-2.5 pt-2 border-t border-[#292929]">
+                  <ul className="space-y-3 pt-4 border-t border-[#292929]">
                     {pkg.deliverables.map((del) => (
-                      <li key={del} className="flex items-start gap-2.5 text-sm text-white/90">
-                        <CheckCircle2 className="w-4 h-4 text-[#ED292E] mt-0.5 shrink-0" />
-                        <span>{del}</span>
+                      <li key={del} className="flex items-start gap-2.5 text-sm text-white/90 leading-relaxed min-w-0">
+                        <CheckCircle2 className="w-4 h-4 text-[#ED292E] mt-1 shrink-0" />
+                        <span className="break-words">{del}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    trackCtaInteraction(`Enquire Package: ${pkg.name}`, '/packages');
-                    onEnquireService(pkg.name);
-                  }}
-                  className={`mt-6 w-full py-3 px-4 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                    pkg.highlighted
-                      ? 'bg-[#ED292E] hover:bg-[#d12025] text-white'
-                      : 'bg-[#1B1B1B] hover:bg-[#242424] border border-[#292929] text-white'
-                  }`}
-                >
-                  Enquire About {pkg.name}
-                </button>
+                <div className="pt-6 mt-6 border-t border-[#292929]/60">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      trackCtaInteraction(`Enquire Package: ${pkg.name}`, '/packages');
+                      onEnquireService(pkg.name);
+                    }}
+                    className={`w-full py-3 px-4 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-center ${
+                      pkg.highlighted
+                        ? 'bg-[#ED292E] hover:bg-[#d12025] text-white'
+                        : 'bg-[#1B1B1B] hover:bg-[#242424] border border-[#292929] text-white'
+                    }`}
+                  >
+                    Enquire About {pkg.name}
+                  </button>
+                </div>
               </div>
             ))}
 
             {/* Advertising Management Charges */}
-            <div className="rounded-2xl p-6 sm:p-7 bg-[#090909] border border-[#292929] flex flex-col justify-between">
-              <div className="space-y-5">
-                <div>
-                  <h4 className="font-display text-xl font-bold text-white">
+            <div className="rounded-2xl p-6 sm:p-7 bg-[#090909] border border-[#292929] flex flex-col justify-between h-full min-w-0 overflow-hidden md:col-span-2 lg:col-span-1">
+              <div className="flex-1 flex flex-col space-y-5 min-w-0">
+                <div className="min-w-0">
+                  <h4 className="font-display text-xl font-bold text-white leading-snug break-words">
                     Advertising Management Charges
                   </h4>
-                  <p className="text-xs text-[#A0A0A0] mt-1">
+                  <p className="text-xs text-[#A0A0A0] mt-1.5 leading-relaxed break-words">
                     Dedicated campaign fee · Media budget billed separately by ad platform
                   </p>
                 </div>
@@ -280,33 +308,39 @@ export function ServicesSection({
                   {AD_MANAGEMENT_CHARGES.map((charge) => (
                     <div
                       key={charge.platform}
-                      className="p-4 rounded-xl bg-[#141414] border border-[#292929] space-y-1.5"
+                      className="p-4 rounded-xl bg-[#141414] border border-[#292929] space-y-2 min-w-0"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-white">{charge.platform}</span>
-                        <span className="text-sm font-bold text-[#ED292E] font-mono-tabular whitespace-nowrap">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                        <span className="text-sm font-semibold text-white">
+                          {charge.platform}
+                        </span>
+                        <span className="text-sm font-bold text-[#ED292E] font-mono-tabular">
                           {charge.fee}
                         </span>
                       </div>
-                      <p className="text-xs text-[#A0A0A0] leading-relaxed">{charge.scope}</p>
+                      <p className="text-xs text-[#A0A0A0] leading-relaxed break-words">
+                        {charge.scope}
+                      </p>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  trackCtaInteraction('Enquire Ad Management', '/packages');
-                  onEnquireService('Digital Advertising');
-                }}
-                className="mt-6 w-full py-3 px-4 rounded-lg bg-[#1B1B1B] hover:bg-[#242424] border border-[#292929] text-white text-xs font-semibold transition-colors cursor-pointer"
-              >
-                Launch an Ad Campaign
-              </button>
+              <div className="pt-6 mt-6 border-t border-[#292929]/60">
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackCtaInteraction('Enquire Ad Management', '/packages');
+                    onEnquireService('Digital Advertising');
+                  }}
+                  className="w-full py-3 px-4 rounded-lg bg-[#1B1B1B] hover:bg-[#242424] border border-[#292929] text-white text-xs font-semibold transition-colors cursor-pointer text-center"
+                >
+                  Launch an Ad Campaign
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

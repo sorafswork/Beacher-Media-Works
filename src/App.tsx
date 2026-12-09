@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Navbar } from './components/Navbar';
 import { Continuous3DCanvas } from './components/Continuous3DCanvas';
+import { AnimatedDigitalBackground } from './components/AnimatedDigitalBackground';
 import { HeroSection } from './components/sections/HeroSection';
 import { AboutSection } from './components/sections/AboutSection';
 import { ServicesSection } from './components/sections/ServicesSection';
@@ -33,7 +34,7 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<string>('home');
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [selectedServiceId, setSelectedServiceId] = useState<string>('social-media-management');
-  const [worksTab, setWorksTab] = useState<'projects' | 'industries' | 'projectx'>('projects');
+  const [worksTab, setWorksTab] = useState<'projects' | 'industries'>('projects');
   const [selectedIndustryId, setSelectedIndustryId] = useState<string>('real-estate');
   const [contactService, setContactService] = useState<string>('Social Media Management');
 
@@ -172,6 +173,9 @@ export default function App() {
           {/* Pinned Continuous 3D Storytelling Sculpture */}
           <Continuous3DCanvas scrollProgress={scrollProgress} />
 
+          {/* Scroll-Reactive Animated Digital Background */}
+          <AnimatedDigitalBackground scrollProgress={scrollProgress} />
+
           {/* Main 7-Scene Storytelling Journey */}
           <main className="relative z-10">
             <HeroSection
@@ -202,7 +206,11 @@ export default function App() {
             <ContactSection preselectedService={contactService} />
           </main>
 
-          <Footer onNavigateSection={navigateToSection} onOpenAdmin={openAdmin} />
+          <Footer
+            onNavigateSection={navigateToSection}
+            onSelectService={(serviceId) => setSelectedServiceId(serviceId)}
+            onOpenAdmin={openAdmin}
+          />
 
           {/* Voluntary Optional Registration Popup (12s dwell) */}
           <RegistrationPopup />

@@ -183,9 +183,9 @@ export function AdminDashboard({ onBackToSite }: AdminDashboardProps) {
         {/* Top Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#292929]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-white p-1 flex items-center justify-center">
+            <div className="w-9 h-9 flex items-center justify-center shrink-0">
               <img
-                src={siteConfig.logoPath}
+                src={siteConfig.logoMarkPath}
                 alt="Beacher Media Works"
                 className="w-full h-full object-contain"
                 referrerPolicy="no-referrer"

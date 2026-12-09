@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ExternalLink, ChevronDown, ArrowRight, Layers, Briefcase } from 'lucide-react';
+import { motion } from 'motion/react';
+import { ExternalLink, ChevronDown, ArrowRight } from 'lucide-react';
 import {
   AGENCY_STATS,
   CLIENT_PROJECTS,
@@ -11,8 +12,8 @@ import { AnimatedCounter } from '../AnimatedCounter';
 import { trackCtaInteraction } from '../../lib/analytics';
 
 interface OurWorksSectionProps {
-  activeTab: 'projects' | 'industries' | 'projectx';
-  onChangeTab: (tab: 'projects' | 'industries' | 'projectx') => void;
+  activeTab: 'projects' | 'industries';
+  onChangeTab: (tab: 'projects' | 'industries') => void;
   selectedIndustryId: string;
   onSelectIndustryId: (id: string) => void;
   onEnquireTopic: (topic: string) => void;
@@ -171,11 +172,17 @@ export function OurWorksSection({
     <section
       id="works"
       data-scene="works"
-      className="relative py-24 lg:py-32 border-t border-[#292929] bg-[#090909]/85"
+      className="relative py-24 lg:py-32 border-t border-[#292929] bg-[#090909]/70"
     >
       <div className="max-w-[1440px] mx-auto px-6 lg:px-12 space-y-14">
         {/* Top Row: Narrative + 153+ Clients / 175+ Projects */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end"
+        >
           <div className="lg:col-span-7 space-y-4">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ED292E]">
               Scene 04 · Our Works &amp; Industries
@@ -184,8 +191,8 @@ export function OurWorksSection({
               Verified client partnerships and industry specialization.
             </h2>
             <p className="text-base text-[#A0A0A0] max-w-2xl leading-relaxed">
-              Explore live client brands we represent, sector-specific growth frameworks, and our
-              curated ProjectX workspace.
+              Explore live client brands we represent and sector-specific digital growth frameworks
+              engineered for measurable business impact.
             </p>
           </div>
 
@@ -202,9 +209,9 @@ export function OurWorksSection({
               </div>
             ))}
           </div>
-        </div>
+        </motion.div>
 
-        {/* Sub-Navigation Switcher: Projects | Industries | ProjectX */}
+        {/* Sub-Navigation Switcher: Projects | Industries */}
         <div className="flex flex-wrap items-center gap-2 border-b border-[#292929] pb-4">
           <button
             type="button"
@@ -227,17 +234,6 @@ export function OurWorksSection({
             }`}
           >
             Industries ({INDUSTRIES_DATA.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => onChangeTab('projectx')}
-            className={`px-4 py-2.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-              activeTab === 'projectx'
-                ? 'bg-[#ED292E] text-white'
-                : 'bg-[#141414] text-[#A0A0A0] hover:text-white border border-[#292929]'
-            }`}
-          >
-            ProjectX
           </button>
         </div>
 
@@ -421,56 +417,6 @@ export function OurWorksSection({
                   </button>
                 </div>
               </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: PROJECTX (Dedicated Section — no invented ProjectX details) */}
-        {activeTab === 'projectx' && (
-          <div className="rounded-2xl bg-[#141414] border border-[#292929] p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7 space-y-4">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#ED292E]">
-                <Layers className="w-4 h-4" />
-                <span>Our Works · ProjectX</span>
-              </div>
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-white">
-                ProjectX Showcase
-              </h3>
-              <p className="text-sm sm:text-base text-[#A0A0A0] leading-relaxed">
-                This dedicated section is reserved exclusively for official ProjectX creative assets,
-                campaign documentation, and verified deliverables supplied by Beacher Media Works.
-                No placeholder metrics or unverified case study claims are displayed.
-              </p>
-              <div className="pt-2 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => onEnquireTopic('ProjectX Information')}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#ED292E] hover:bg-[#d12025] text-white text-xs font-semibold transition-colors cursor-pointer"
-                >
-                  <span>Request ProjectX Briefing</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onChangeTab('projects')}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1B1B1B] border border-[#292929] text-white text-xs font-semibold hover:border-[#444] transition-colors cursor-pointer"
-                >
-                  <Briefcase className="w-3.5 h-3.5" />
-                  <span>View Active Client Projects</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 rounded-xl bg-[#090909] border border-[#292929] p-8 text-center space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-[#1B1B1B] border border-[#292929] mx-auto flex items-center justify-center text-[#ED292E] font-display font-bold text-lg">
-                PX
-              </div>
-              <div className="text-sm font-semibold text-white">
-                Supplied ProjectX Assets Slot
-              </div>
-              <p className="text-xs text-[#A0A0A0] leading-relaxed">
-                Ready for official ProjectX media, creative decks, and verified project details.
-              </p>
             </div>
           </div>
         )}

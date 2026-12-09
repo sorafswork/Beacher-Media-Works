@@ -54,8 +54,55 @@
   background: #ed292e;
 }
 
+/* Seamless Left-to-Right Marquee Animation for Reviews */
+@keyframes bmw-marquee-ltr {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.animate-marquee-ltr {
+  display: flex;
+  width: max-content;
+  animation: bmw-marquee-ltr 38s linear infinite;
+  will-change: transform;
+}
+
+.marquee-container:hover .animate-marquee-ltr,
+.marquee-container:focus-within .animate-marquee-ltr {
+  animation-play-state: paused;
+}
+
+/* Subtle animated divider line shimmer */
+@keyframes bmw-line-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.animate-line-sweep {
+  animation: bmw-line-sweep 5.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .animate-marquee-ltr {
+    animation: none;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .animate-line-sweep {
+    animation: none;
   }
 }

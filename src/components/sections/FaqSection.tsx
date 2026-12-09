@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { FAQ_ITEMS } from '../../data/agencyData';
 
@@ -9,12 +10,18 @@ export function FaqSection() {
     <section
       id="faq"
       data-scene="faq"
-      className="relative py-24 lg:py-32 border-t border-[#292929] bg-[#090909]/85"
+      className="relative py-24 lg:py-32 border-t border-[#292929] bg-[#090909]/70"
     >
       <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left Column leaves clean space for the 3D Clarity Monolith */}
-          <div className="lg:col-span-4 space-y-4">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-4 space-y-4"
+          >
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ED292E]">
               Scene 06 · Clarity
             </p>
@@ -25,10 +32,16 @@ export function FaqSection() {
               Clear answers on our services, customized packages, advertising management, and how we
               launch your next campaign.
             </p>
-          </div>
+          </motion.div>
 
           {/* Right Column: Interactive Accordion */}
-          <div className="lg:col-span-8 space-y-3">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-8 space-y-3"
+          >
             {FAQ_ITEMS.map((item, idx) => {
               const isOpen = openIndex === idx;
               return (
@@ -63,7 +76,7 @@ export function FaqSection() {
                 </div>
               );
             })}
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

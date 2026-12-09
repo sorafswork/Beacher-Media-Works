@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'motion/react';
 import { AGENCY_STATS, ABOUT_PILLARS } from '../../data/agencyData';
 import { AnimatedCounter } from '../AnimatedCounter';
 import { Check } from 'lucide-react';
@@ -20,12 +21,18 @@ export function AboutSection() {
     <section
       id="about"
       data-scene="about"
-      className="relative py-24 lg:py-32 border-t border-[#292929] bg-[#090909]/80"
+      className="relative py-24 lg:py-32 border-t border-[#292929] bg-[#090909]/70"
     >
       <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left Column leaves breathing room for the 3D Gyroscope Sculpture on desktop */}
-          <div className="lg:col-span-5 space-y-6">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-5 space-y-6"
+          >
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ED292E]">
               Scene 02 · Company Identity
             </p>
@@ -51,10 +58,16 @@ export function AboutSection() {
                 </div>
               ))}
             </div>
-          </div>
+          </motion.div>
 
           {/* Right Column: Interactive Pillars & Why Choose Us */}
-          <div className="lg:col-span-7 space-y-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-7 space-y-8"
+          >
             <div className="rounded-2xl bg-[#141414] border border-[#292929] p-6 sm:p-8 space-y-6">
               {/* Interactive Tab Switcher */}
               <div className="flex flex-wrap gap-2 border-b border-[#292929] pb-4">
@@ -117,7 +130,7 @@ export function AboutSection() {
                 </div>
               ))}
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

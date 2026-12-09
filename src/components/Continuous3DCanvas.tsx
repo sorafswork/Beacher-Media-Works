@@ -57,9 +57,9 @@ export function Continuous3DCanvas({ scrollProgress }: Continuous3DCanvasProps) 
         <div className="relative flex items-center justify-center opacity-20">
           <div className="w-72 h-72 rounded-full border border-[#ED292E]/40 flex items-center justify-center">
             <img
-              src={siteConfig.logoPath}
+              src={siteConfig.logoMarkPath}
               alt=""
-              className="w-40 h-40 object-contain rounded-2xl bg-white p-3"
+              className="w-36 h-36 object-contain"
               referrerPolicy="no-referrer"
             />
           </div>

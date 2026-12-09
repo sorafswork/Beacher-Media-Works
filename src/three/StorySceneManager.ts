@@ -344,7 +344,7 @@ export class StorySceneManager {
 
     // Root horizontal choreography so 3D sculpture pairs gracefully with text layouts
     const shiftX = isDesktop
-      ? wHome * 0 +
+      ? wHome * 2.15 +
         wAbout * -2.2 +
         wServices * 2.1 +
         wWorks * -2.3 +
@@ -352,7 +352,7 @@ export class StorySceneManager {
         wFaq * -2.1 +
         wContact * 2.2
       : 0;
-    const shiftY = isDesktop ? 0.1 : 0.35;
+    const shiftY = isDesktop ? 0.05 : 0.35;
 
     this.sculptureRoot.position.x = THREE.MathUtils.damp(this.sculptureRoot.position.x, shiftX, 5, dt);
     this.sculptureRoot.position.y = THREE.MathUtils.damp(this.sculptureRoot.position.y, shiftY, 5, dt);

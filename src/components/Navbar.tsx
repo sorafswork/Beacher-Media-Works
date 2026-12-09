@@ -28,7 +28,7 @@ interface NavbarProps {
   activeSection: string;
   onNavigateSection: (sectionId: string) => void;
   onSelectService: (serviceId: string) => void;
-  onSelectWorksTab: (tab: 'projects' | 'industries' | 'projectx', industryId?: string) => void;
+  onSelectWorksTab: (tab: 'projects' | 'industries', industryId?: string) => void;
   isAdminRoute: boolean;
   onExitAdmin: () => void;
 }
@@ -120,7 +120,7 @@ export function Navbar({
     onNavigateSection('services');
   };
 
-  const handleWorksPick = (tab: 'projects' | 'industries' | 'projectx', industryId?: string) => {
+  const handleWorksPick = (tab: 'projects' | 'industries', industryId?: string) => {
     setWorksOpen(false);
     setMobileOpen(false);
     if (isAdminRoute) onExitAdmin();
@@ -141,16 +141,16 @@ export function Navbar({
       className="fixed top-0 left-0 right-0 z-50 bg-[#090909]/95 border-b border-[#292929]"
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-6">
-        {/* Zone 1: Brand Logo & Wordmark */}
+        {/* Zone 1: Transparent Original Brand Logo & Wordmark */}
         <button
           type="button"
           onClick={() => handleNavClick('home')}
           className="flex items-center gap-3 text-left shrink-0 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ED292E] rounded-lg"
           aria-label="Beacher Media Works Home"
         >
-          <span className="inline-flex items-center justify-center bg-white rounded-md p-1 h-9 w-9 shrink-0">
+          <span className="inline-flex items-center justify-center h-9 w-9 shrink-0">
             <img
-              src={siteConfig.logoPath}
+              src={siteConfig.logoMarkPath}
               alt="Beacher Media Works Logo"
               className="h-full w-full object-contain"
               referrerPolicy="no-referrer"
@@ -324,20 +324,6 @@ export function Navbar({
                       ))}
                     </div>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleWorksPick('projectx')}
-                    className="w-full text-left p-3 rounded-lg hover:bg-[#1B1B1B] transition-colors cursor-pointer group"
-                  >
-                    <div className="text-sm font-semibold text-white group-hover:text-[#ED292E] flex items-center justify-between">
-                      <span>ProjectX</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
-                    </div>
-                    <p className="text-xs text-[#A0A0A0] mt-0.5">
-                      Dedicated ProjectX showcase
-                    </p>
-                  </button>
                 </div>
               </div>
             )}
@@ -484,13 +470,6 @@ export function Navbar({
                       ))}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleWorksPick('projectx')}
-                    className="block w-full text-left text-sm text-white hover:text-[#ED292E] py-1 cursor-pointer"
-                  >
-                    ProjectX
-                  </button>
                 </div>
               )}
             </div>

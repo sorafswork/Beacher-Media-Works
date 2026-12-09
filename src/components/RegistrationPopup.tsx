@@ -125,9 +125,9 @@ export function RegistrationPopup() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="flex items-center gap-3 pr-8">
-              <div className="w-9 h-9 rounded-lg bg-white p-1 shrink-0 flex items-center justify-center">
+              <div className="w-9 h-9 shrink-0 flex items-center justify-center">
                 <img
-                  src={siteConfig.logoPath}
+                  src={siteConfig.logoMarkPath}
                   alt="Beacher Media Works"
                   className="w-full h-full object-contain"
                   referrerPolicy="no-referrer"

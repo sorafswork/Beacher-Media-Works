@@ -4,7 +4,10 @@ export const siteConfig = {
   headline: 'WE BUILD BRANDS. WE CREATE IMPACT.',
   subheadline:
     'We combine creativity, strategy and digital innovation to help businesses build meaningful connections and strengthen their online presence.',
-  logoPath: '/assets/aistudio/Beacher_Media_Works_Logo_8d2f009e.png',
+  positioning:
+    'A creative digital marketing agency helping businesses strengthen their digital presence, build meaningful brand identities and create business growth through strategic marketing and creative digital solutions.',
+  logoPath: '/assets/clients/beacher_logo_transparent.png',
+  logoMarkPath: '/assets/clients/beacher_mark_transparent.png',
   studioImage: '/src/assets/images/creative_production_studio_1796637542872.jpg',
   contact: {
     phoneDisplay: '98400 13535',
