@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { StorySceneManager } from '../three/StorySceneManager';
+import { StorySceneManager, type WorksTabKey } from '../three/StorySceneManager';
 import { siteConfig } from '../config/siteConfig';
 
 interface Continuous3DCanvasProps {
   scrollProgress: number;
+  worksTab?: WorksTabKey;
+  selectedIndustryId?: string;
 }
 
-export function Continuous3DCanvas({ scrollProgress }: Continuous3DCanvasProps) {
+export function Continuous3DCanvas({
+  scrollProgress,
+  worksTab = 'projects',
+  selectedIndustryId = 'real-estate',
+}: Continuous3DCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const managerRef = useRef<StorySceneManager | null>(null);
   const [fallbackActive, setFallbackActive] = useState(false);
@@ -47,6 +53,10 @@ export function Continuous3DCanvas({ scrollProgress }: Continuous3DCanvasProps) 
   useEffect(() => {
     managerRef.current?.setScrollProgress(scrollProgress);
   }, [scrollProgress]);
+
+  useEffect(() => {
+    managerRef.current?.setSceneContext({ worksTab, industryId: selectedIndustryId });
+  }, [worksTab, selectedIndustryId]);
 
   if (fallbackActive) {
     return (

@@ -22,4 +22,11 @@ export const siteConfig = {
     url: import.meta.env.VITE_SUPABASE_URL || '',
     anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY || '',
   },
+  promoBanner: {
+    enabled: true,
+    kicker: 'Digital Growth Retainers',
+    message: 'Explore our Basic Starter Package (₹16,000) or Meta & Google Ads management.',
+    ctaLabel: 'View Packages',
+    targetId: 'packages',
+  },
 } as const;

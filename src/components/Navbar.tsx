@@ -20,9 +20,11 @@ import {
   ArrowUpRight,
   Phone,
 } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 import { siteConfig } from '../config/siteConfig';
 import { SERVICES_MEGA_MENU, INDUSTRIES_DATA } from '../data/agencyData';
 import { trackCtaInteraction } from '../lib/analytics';
+import { MagneticButton } from './ui/MotionPrimitives';
 
 interface NavbarProps {
   activeSection: string;
@@ -31,6 +33,7 @@ interface NavbarProps {
   onSelectWorksTab: (tab: 'projects' | 'industries', industryId?: string) => void;
   isAdminRoute: boolean;
   onExitAdmin: () => void;
+  onMobileMenuChange?: (open: boolean) => void;
 }
 
 const iconMap: Record<string, typeof Share2> = {
@@ -57,11 +60,16 @@ export function Navbar({
   onSelectWorksTab,
   isAdminRoute,
   onExitAdmin,
+  onMobileMenuChange,
 }: NavbarProps) {
   const [servicesOpen, setServicesOpen] = useState(false);
   const [worksOpen, setWorksOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSubmenu, setMobileSubmenu] = useState<'services' | 'works' | null>(null);
+
+  useEffect(() => {
+    onMobileMenuChange?.(mobileOpen);
+  }, [mobileOpen, onMobileMenuChange]);
 
   const navRef = useRef<HTMLElement | null>(null);
   const closeTimeoutRef = useRef<number | null>(null);
@@ -129,11 +137,20 @@ export function Navbar({
   };
 
   const navButtonClass = (section: string) =>
-    `px-2.5 py-1.5 text-xs font-medium tracking-wider uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+    `relative px-2.5 py-1.5 text-xs font-medium tracking-wider uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
       !isAdminRoute && activeSection === section
-        ? 'text-white border-b border-[#ED292E]'
+        ? 'text-white'
         : 'text-[#A0A0A0] hover:text-white'
     }`;
+
+  const renderActiveBar = (section: string) =>
+    !isAdminRoute && activeSection === section ? (
+      <motion.span
+        layoutId="bmw-nav-active-indicator"
+        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+        className="absolute left-2.5 right-2.5 -bottom-[1px] h-[2px] bg-[#ED292E] rounded-full"
+      />
+    ) : null;
 
   return (
     <header
@@ -164,11 +181,13 @@ export function Navbar({
         {/* Zone 2: Exact Main Navigation */}
         <nav className="hidden lg:flex items-center gap-4 xl:gap-6" aria-label="Main Navigation">
           <button type="button" onClick={() => handleNavClick('home')} className={navButtonClass('home')}>
-            HOME
+            <span>HOME</span>
+            {renderActiveBar('home')}
           </button>
 
           <button type="button" onClick={() => handleNavClick('about')} className={navButtonClass('about')}>
-            ABOUT
+            <span>ABOUT</span>
+            {renderActiveBar('about')}
           </button>
 
           {/* SERVICES – MEGA MENU */}
@@ -196,62 +215,69 @@ export function Navbar({
                   servicesOpen ? 'rotate-180 text-[#ED292E]' : ''
                 }`}
               />
+              {renderActiveBar('services')}
             </button>
 
-            {servicesOpen && (
-              <div
-                className="fixed left-1/2 -translate-x-1/2 top-16 w-[min(1120px,94vw)] bg-[#141414] border border-[#292929] rounded-b-2xl shadow-2xl p-6 lg:p-8 z-50"
-                onMouseEnter={clearHoverTimeout}
-                onMouseLeave={() => scheduleClose(setServicesOpen)}
-              >
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  {SERVICES_MEGA_MENU.map((group) => (
-                    <div key={group.category} className="space-y-3">
-                      <div className="pb-2 border-b border-[#292929] flex items-center justify-between">
-                        <h3 className="font-display text-xs font-semibold uppercase tracking-widest text-[#ED292E]">
-                          {group.category}
-                        </h3>
+            <AnimatePresence>
+              {servicesOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                  className="fixed left-1/2 -translate-x-1/2 top-16 w-[min(1120px,94vw)] bg-[#141414] border border-[#292929] rounded-b-2xl shadow-2xl p-6 lg:p-8 z-50"
+                  onMouseEnter={clearHoverTimeout}
+                  onMouseLeave={() => scheduleClose(setServicesOpen)}
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    {SERVICES_MEGA_MENU.map((group) => (
+                      <div key={group.category} className="space-y-3">
+                        <div className="pb-2 border-b border-[#292929] flex items-center justify-between">
+                          <h3 className="font-display text-xs font-semibold uppercase tracking-widest text-[#ED292E]">
+                            {group.category}
+                          </h3>
+                        </div>
+                        <ul className="space-y-1">
+                          {group.items.map((item) => {
+                            const Icon = iconMap[item.iconName] || Layers;
+                            return (
+                              <li key={item.title}>
+                                <button
+                                  type="button"
+                                  onClick={() => handleServicePick(item.serviceId)}
+                                  className="w-full text-left p-2.5 rounded-lg hover:bg-[#1B1B1B] transition-colors flex items-start gap-3 group cursor-pointer"
+                                >
+                                  <Icon className="w-4 h-4 text-[#A0A0A0] group-hover:text-[#ED292E] mt-0.5 shrink-0 transition-colors" />
+                                  <div>
+                                    <div className="text-sm font-medium text-white group-hover:text-[#ED292E] transition-colors">
+                                      {item.title}
+                                    </div>
+                                    <div className="text-xs text-[#A0A0A0] leading-relaxed mt-0.5">
+                                      {item.description}
+                                    </div>
+                                  </div>
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
                       </div>
-                      <ul className="space-y-1">
-                        {group.items.map((item) => {
-                          const Icon = iconMap[item.iconName] || Layers;
-                          return (
-                            <li key={item.title}>
-                              <button
-                                type="button"
-                                onClick={() => handleServicePick(item.serviceId)}
-                                className="w-full text-left p-2.5 rounded-lg hover:bg-[#1B1B1B] transition-colors flex items-start gap-3 group cursor-pointer"
-                              >
-                                <Icon className="w-4 h-4 text-[#A0A0A0] group-hover:text-[#ED292E] mt-0.5 shrink-0 transition-colors" />
-                                <div>
-                                  <div className="text-sm font-medium text-white group-hover:text-[#ED292E] transition-colors">
-                                    {item.title}
-                                  </div>
-                                  <div className="text-xs text-[#A0A0A0] leading-relaxed mt-0.5">
-                                    {item.description}
-                                  </div>
-                                </div>
-                              </button>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-6 pt-4 border-t border-[#292929] flex items-center justify-between text-xs text-[#A0A0A0]">
-                  <span>Basic Starter Package from ₹16,000 · Meta & Google Ads Management ₹2,000/campaign</span>
-                  <button
-                    type="button"
-                    onClick={() => handleNavClick('services')}
-                    className="text-white hover:text-[#ED292E] font-medium inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                  >
-                    View All Services & Packages
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            )}
+                    ))}
+                  </div>
+                  <div className="mt-6 pt-4 border-t border-[#292929] flex items-center justify-between text-xs text-[#A0A0A0]">
+                    <span>Basic Starter Package from ₹16,000 · Meta &amp; Google Ads Management ₹2,000/campaign</span>
+                    <button
+                      type="button"
+                      onClick={() => handleNavClick('services')}
+                      className="text-white hover:text-[#ED292E] font-medium inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                    >
+                      View All Services &amp; Packages
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* OUR WORKS – SUB NAVIGATION */}
@@ -279,73 +305,82 @@ export function Navbar({
                   worksOpen ? 'rotate-180 text-[#ED292E]' : ''
                 }`}
               />
+              {renderActiveBar('works')}
             </button>
 
-            {worksOpen && (
-              <div
-                className="absolute left-0 top-full mt-2 w-80 bg-[#141414] border border-[#292929] rounded-xl shadow-2xl p-4 z-50"
-                onMouseEnter={clearHoverTimeout}
-                onMouseLeave={() => scheduleClose(setWorksOpen)}
-              >
-                <div className="space-y-1.5">
-                  <button
-                    type="button"
-                    onClick={() => handleWorksPick('projects')}
-                    className="w-full text-left p-3 rounded-lg hover:bg-[#1B1B1B] transition-colors cursor-pointer group"
-                  >
-                    <div className="text-sm font-semibold text-white group-hover:text-[#ED292E] flex items-center justify-between">
-                      <span>Projects</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
-                    </div>
-                    <p className="text-xs text-[#A0A0A0] mt-0.5">
-                      Verified client portfolio & live brand websites
-                    </p>
-                  </button>
-
-                  <div className="p-3 rounded-lg bg-[#1B1B1B]/60 border border-[#292929]/70">
+            <AnimatePresence>
+              {worksOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                  className="absolute left-0 top-full mt-2 w-80 bg-[#141414] border border-[#292929] rounded-xl shadow-2xl p-4 z-50"
+                  onMouseEnter={clearHoverTimeout}
+                  onMouseLeave={() => scheduleClose(setWorksOpen)}
+                >
+                  <div className="space-y-1.5">
                     <button
                       type="button"
-                      onClick={() => handleWorksPick('industries')}
-                      className="w-full text-left text-sm font-semibold text-white hover:text-[#ED292E] flex items-center justify-between cursor-pointer"
+                      onClick={() => handleWorksPick('projects')}
+                      className="w-full text-left p-3 rounded-lg hover:bg-[#1B1B1B] transition-colors cursor-pointer group"
                     >
-                      <span>Industries</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
+                      <div className="text-sm font-semibold text-white group-hover:text-[#ED292E] flex items-center justify-between">
+                        <span>Projects</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      </div>
+                      <p className="text-xs text-[#A0A0A0] mt-0.5">
+                        Verified client portfolio &amp; live brand websites
+                      </p>
                     </button>
-                    <div className="mt-2 grid grid-cols-2 gap-1.5">
-                      {INDUSTRIES_DATA.map((ind) => (
-                        <button
-                          key={ind.id}
-                          type="button"
-                          onClick={() => handleWorksPick('industries', ind.id)}
-                          className="text-left text-xs text-[#A0A0A0] hover:text-white py-1 px-2 rounded hover:bg-[#292929]/60 transition-colors cursor-pointer"
-                        >
-                          {ind.name}
-                        </button>
-                      ))}
+
+                    <div className="p-3 rounded-lg bg-[#1B1B1B]/60 border border-[#292929]/70">
+                      <button
+                        type="button"
+                        onClick={() => handleWorksPick('industries')}
+                        className="w-full text-left text-sm font-semibold text-white hover:text-[#ED292E] flex items-center justify-between cursor-pointer group"
+                      >
+                        <span>Industries</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      </button>
+                      <div className="mt-2 grid grid-cols-2 gap-1.5">
+                        {INDUSTRIES_DATA.map((ind) => (
+                          <button
+                            key={ind.id}
+                            type="button"
+                            onClick={() => handleWorksPick('industries', ind.id)}
+                            className="text-left text-xs text-[#A0A0A0] hover:text-white py-1 px-2 rounded hover:bg-[#292929]/60 transition-colors cursor-pointer"
+                          >
+                            {ind.name}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </div>
-            )}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           <button type="button" onClick={() => handleNavClick('review')} className={navButtonClass('review')}>
-            REVIEW
+            <span>REVIEW</span>
+            {renderActiveBar('review')}
           </button>
 
           <button type="button" onClick={() => handleNavClick('faq')} className={navButtonClass('faq')}>
-            FAQ
+            <span>FAQ</span>
+            {renderActiveBar('faq')}
           </button>
 
           <button type="button" onClick={() => handleNavClick('contact')} className={navButtonClass('contact')}>
-            CONTACT
+            <span>CONTACT</span>
+            {renderActiveBar('contact')}
           </button>
         </nav>
 
         {/* Zone 3: Single Primary Action & Mobile Drawer Trigger */}
         <div className="flex items-center gap-3 shrink-0">
-          <button
-            type="button"
+          <MagneticButton
             onClick={() => {
               trackCtaInteraction('Navbar Let’s Talk', activeSection);
               handleNavClick('contact');
@@ -353,13 +388,14 @@ export function Navbar({
             className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#ED292E] hover:bg-[#d12025] text-white text-xs font-semibold tracking-wide transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>Let&apos;s Talk</span>
-          </button>
+            <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </MagneticButton>
 
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="lg:hidden p-2 rounded-lg border border-[#292929] bg-[#141414] text-white hover:border-[#ED292E] transition-colors cursor-pointer"
+            className="lg:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 rounded-lg border border-[#292929] bg-[#141414] text-white hover:border-[#ED292E] active:scale-95 transition-all cursor-pointer"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -367,20 +403,31 @@ export function Navbar({
       </div>
 
       {/* Mobile Navigation Drawer */}
-      {mobileOpen && (
-        <div className="lg:hidden bg-[#090909] border-t border-[#292929] max-h-[82vh] overflow-y-auto px-5 py-6 space-y-4">
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:hidden bg-[#090909]/98 bg-studio-radial-alt border-t border-[#292929] max-h-[82vh] overflow-y-auto px-5 py-6 space-y-4"
+          >
           <div className="flex flex-col space-y-2">
             <button
               type="button"
               onClick={() => handleNavClick('home')}
-              className="text-left py-2.5 px-3 rounded-lg text-sm font-medium text-white hover:bg-[#141414] cursor-pointer"
+              className={`text-left min-h-[44px] py-2.5 px-3 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                activeSection === 'home' ? 'bg-[#141414] text-[#ED292E]' : 'text-white hover:bg-[#141414]'
+              }`}
             >
               HOME
             </button>
             <button
               type="button"
               onClick={() => handleNavClick('about')}
-              className="text-left py-2.5 px-3 rounded-lg text-sm font-medium text-white hover:bg-[#141414] cursor-pointer"
+              className={`text-left min-h-[44px] py-2.5 px-3 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                activeSection === 'about' ? 'bg-[#141414] text-[#ED292E]' : 'text-white hover:bg-[#141414]'
+              }`}
             >
               ABOUT
             </button>
@@ -391,11 +438,11 @@ export function Navbar({
                 onClick={() =>
                   setMobileSubmenu((prev) => (prev === 'services' ? null : 'services'))
                 }
-                className="w-full flex items-center justify-between py-2.5 px-3 text-sm font-medium text-white cursor-pointer"
+                className="w-full min-h-[44px] flex items-center justify-between py-2.5 px-3 text-sm font-medium text-white cursor-pointer"
               >
                 <span>SERVICES</span>
                 <ChevronDown
-                  className={`w-4 h-4 transition-transform ${
+                  className={`w-4 h-4 transition-transform duration-200 ${
                     mobileSubmenu === 'services' ? 'rotate-180 text-[#ED292E]' : ''
                   }`}
                 />
@@ -413,7 +460,7 @@ export function Navbar({
                             key={item.title}
                             type="button"
                             onClick={() => handleServicePick(item.serviceId)}
-                            className="block w-full text-left text-xs text-[#A0A0A0] hover:text-white py-1.5 cursor-pointer"
+                            className="block w-full text-left text-xs text-[#A0A0A0] hover:text-white py-2 cursor-pointer"
                           >
                             {item.title}
                           </button>
@@ -431,11 +478,11 @@ export function Navbar({
                 onClick={() =>
                   setMobileSubmenu((prev) => (prev === 'works' ? null : 'works'))
                 }
-                className="w-full flex items-center justify-between py-2.5 px-3 text-sm font-medium text-white cursor-pointer"
+                className="w-full min-h-[44px] flex items-center justify-between py-2.5 px-3 text-sm font-medium text-white cursor-pointer"
               >
                 <span>OUR WORKS</span>
                 <ChevronDown
-                  className={`w-4 h-4 transition-transform ${
+                  className={`w-4 h-4 transition-transform duration-200 ${
                     mobileSubmenu === 'works' ? 'rotate-180 text-[#ED292E]' : ''
                   }`}
                 />
@@ -445,7 +492,7 @@ export function Navbar({
                   <button
                     type="button"
                     onClick={() => handleWorksPick('projects')}
-                    className="block w-full text-left text-sm text-white hover:text-[#ED292E] py-1 cursor-pointer"
+                    className="block w-full text-left text-sm text-white hover:text-[#ED292E] py-2 cursor-pointer"
                   >
                     Projects
                   </button>
@@ -453,7 +500,7 @@ export function Navbar({
                     <button
                       type="button"
                       onClick={() => handleWorksPick('industries')}
-                      className="block w-full text-left text-sm text-white hover:text-[#ED292E] py-1 cursor-pointer"
+                      className="block w-full text-left text-sm text-white hover:text-[#ED292E] py-2 cursor-pointer"
                     >
                       Industries
                     </button>
@@ -463,7 +510,7 @@ export function Navbar({
                           key={ind.id}
                           type="button"
                           onClick={() => handleWorksPick('industries', ind.id)}
-                          className="text-left text-xs text-[#A0A0A0] hover:text-white py-1 cursor-pointer"
+                          className="text-left text-xs text-[#A0A0A0] hover:text-white py-1.5 cursor-pointer"
                         >
                           {ind.name}
                         </button>
@@ -477,21 +524,27 @@ export function Navbar({
             <button
               type="button"
               onClick={() => handleNavClick('review')}
-              className="text-left py-2.5 px-3 rounded-lg text-sm font-medium text-white hover:bg-[#141414] cursor-pointer"
+              className={`text-left min-h-[44px] py-2.5 px-3 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                activeSection === 'review' ? 'bg-[#141414] text-[#ED292E]' : 'text-white hover:bg-[#141414]'
+              }`}
             >
               REVIEW
             </button>
             <button
               type="button"
               onClick={() => handleNavClick('faq')}
-              className="text-left py-2.5 px-3 rounded-lg text-sm font-medium text-white hover:bg-[#141414] cursor-pointer"
+              className={`text-left min-h-[44px] py-2.5 px-3 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                activeSection === 'faq' ? 'bg-[#141414] text-[#ED292E]' : 'text-white hover:bg-[#141414]'
+              }`}
             >
               FAQ
             </button>
             <button
               type="button"
               onClick={() => handleNavClick('contact')}
-              className="text-left py-2.5 px-3 rounded-lg text-sm font-medium text-white hover:bg-[#141414] cursor-pointer"
+              className={`text-left min-h-[44px] py-2.5 px-3 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                activeSection === 'contact' ? 'bg-[#141414] text-[#ED292E]' : 'text-white hover:bg-[#141414]'
+              }`}
             >
               CONTACT
             </button>
@@ -500,7 +553,7 @@ export function Navbar({
           <div className="pt-4 border-t border-[#292929] flex flex-col sm:flex-row gap-3">
             <a
               href={siteConfig.contact.callUrl}
-              className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border border-[#292929] bg-[#141414] text-sm font-medium text-white"
+              className="flex-1 min-h-[46px] inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border border-[#292929] hover:border-[#ED292E] active:scale-[0.98] bg-[#141414] text-sm font-medium text-white transition-all"
             >
               <Phone className="w-4 h-4 text-[#ED292E]" />
               <span>{siteConfig.contact.phoneDisplay}</span>
@@ -509,13 +562,14 @@ export function Navbar({
               href={siteConfig.contact.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#ED292E] text-sm font-semibold text-white"
+              className="flex-1 min-h-[46px] inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#ED292E] hover:bg-[#d12025] active:scale-[0.98] text-sm font-semibold text-white transition-all"
             >
               <span>WhatsApp Us</span>
             </a>
           </div>
-        </div>
-      )}
+        </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

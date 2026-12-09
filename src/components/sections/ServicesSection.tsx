@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
 import {
   DEDICATED_SERVICES,
@@ -8,6 +8,7 @@ import {
 } from '../../data/agencyData';
 import { siteConfig } from '../../config/siteConfig';
 import { trackCtaInteraction } from '../../lib/analytics';
+import { TiltCard, MagneticButton } from '../ui/MotionPrimitives';
 
 interface ServicesSectionProps {
   selectedServiceId: string;
@@ -43,45 +44,66 @@ export function ServicesSection({
     <section
       id="services"
       data-scene="services"
-      className="relative py-24 lg:py-32 border-t border-[#292929] bg-[#141414]/75"
+      className="relative py-20 sm:py-24 lg:py-32 border-t border-[#292929] bg-[#141414]/60 bg-studio-radial"
     >
       <div className="max-w-[1440px] mx-auto px-6 lg:px-12 space-y-16">
-        {/* Header & Category Filter */}
+        {/* Header, Category Filter & Services Vector Motion Stage */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
         >
-          <div className="max-w-2xl space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ED292E]">
-              Scene 03 · Digital Marketing System
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
-              Ten connected capabilities working as one growth engine.
-            </h2>
-            <p className="text-base text-[#A0A0A0] leading-relaxed">
-              Every service operates inside a unified creative and performance architecture—from brand
-              design and video production to search visibility and WhatsApp conversion.
-            </p>
+          <div className="lg:col-span-7 space-y-5">
+            <div className="space-y-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ED292E]">
+                Scene 03 · Digital Marketing System
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
+                Ten connected capabilities working as one growth engine.
+              </h2>
+              <p className="text-base text-[#A0A0A0] leading-relaxed">
+                Every service operates inside a unified creative and performance architecture—from brand
+                design and video production to search visibility and WhatsApp conversion.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2 pt-1">
+              {CATEGORIES.map((cat) => {
+                const isActive = categoryFilter === cat;
+                return (
+                  <motion.button
+                    key={cat}
+                    type="button"
+                    whileTap={{ scale: 0.96 }}
+                    onClick={() => setCategoryFilter(cat)}
+                    className={`relative px-3.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                      isActive
+                        ? 'text-white'
+                        : 'bg-[#1B1B1B] text-[#A0A0A0] hover:text-white border border-[#292929] hover:border-[#444]'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="services-category-active"
+                        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                        className="absolute inset-0 rounded-lg bg-[#ED292E]"
+                      />
+                    )}
+                    <span className="relative z-10">{cat}</span>
+                  </motion.button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategoryFilter(cat)}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                  categoryFilter === cat
-                    ? 'bg-[#ED292E] text-white'
-                    : 'bg-[#1B1B1B] text-[#A0A0A0] hover:text-white border border-[#292929]'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+          <div className="lg:col-span-5">
+            <div
+              data-motion-stage="services"
+              aria-hidden="true"
+              className="w-full h-[210px] sm:h-[250px] lg:h-[290px]"
+            />
           </div>
         </motion.div>
 
@@ -98,19 +120,22 @@ export function ServicesSection({
             {filteredServices.map((service) => {
               const isSelected = service.id === activeService.id;
               return (
-                <button
+                <motion.button
                   key={service.id}
                   type="button"
+                  whileHover={{ x: 4 }}
+                  whileTap={{ scale: 0.985 }}
+                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                   onClick={() => onSelectServiceId(service.id)}
-                  className={`w-full text-left px-4 py-3.5 rounded-xl border transition-all flex items-center justify-between gap-4 cursor-pointer ${
+                  className={`relative w-full text-left px-4 py-3.5 min-h-[48px] rounded-xl border transition-colors flex items-center justify-between gap-4 cursor-pointer overflow-hidden ${
                     isSelected
-                      ? 'bg-[#1B1B1B] border-[#ED292E] text-white'
-                      : 'bg-[#090909]/70 border-[#292929] text-[#A0A0A0] hover:text-white hover:border-[#444]'
+                      ? 'bg-[#1B1B1B] border-[#ED292E] text-white shadow-[0_6px_22px_-10px_rgba(237,41,46,0.45)]'
+                      : 'bg-[#090909]/80 border-[#292929] text-[#A0A0A0] hover:text-white hover:border-[#ED292E]/50'
                   }`}
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <span
-                      className={`font-mono-tabular text-xs font-semibold ${
+                      className={`font-mono-tabular text-xs font-semibold transition-colors ${
                         isSelected ? 'text-[#ED292E]' : 'text-[#666]'
                       }`}
                     >
@@ -121,19 +146,19 @@ export function ServicesSection({
                   <span className="text-[11px] text-[#A0A0A0] hidden sm:inline shrink-0">
                     {service.category}
                   </span>
-                </button>
+                </motion.button>
               );
             })}
           </div>
 
           {/* Right: Active Service Deep Detail */}
-          <div className="lg:col-span-7 rounded-2xl bg-[#1B1B1B] border border-[#292929] overflow-hidden">
+          <div className="lg:col-span-7 rounded-2xl bg-[#1B1B1B] border border-[#292929] overflow-hidden group/studio">
             {/* Production Studio Visual Strip */}
             <div className="relative h-52 sm:h-64 overflow-hidden border-b border-[#292929] bg-[#090909]">
               <img
                 src={siteConfig.studioImage}
                 alt="Beacher Media Works Creative Studio"
-                className="w-full h-full object-cover opacity-70"
+                className="w-full h-full object-cover opacity-70 transition-transform duration-700 ease-out group-hover/studio:scale-105"
                 referrerPolicy="no-referrer"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#1B1B1B] via-[#1B1B1B]/40 to-transparent" />
@@ -150,64 +175,72 @@ export function ServicesSection({
               </div>
             </div>
 
-            <div className="p-6 sm:p-8 space-y-6">
-              <p className="text-base text-[#A0A0A0] leading-relaxed">
-                {activeService.shortDescription}
-              </p>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeService.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                className="p-6 sm:p-8 space-y-6"
+              >
+                <p className="text-base text-[#A0A0A0] leading-relaxed">
+                  {activeService.shortDescription}
+                </p>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-                <div className="space-y-3">
-                  <h4 className="font-display text-xs font-semibold uppercase tracking-wider text-white">
-                    Core Deliverables
-                  </h4>
-                  <ul className="space-y-2.5">
-                    {activeService.deliverables.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-start gap-2.5 text-sm text-[#A0A0A0] leading-relaxed"
-                      >
-                        <CheckCircle2 className="w-4 h-4 text-[#ED292E] mt-0.5 shrink-0" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                  <div className="space-y-3">
+                    <h4 className="font-display text-xs font-semibold uppercase tracking-wider text-white">
+                      Core Deliverables
+                    </h4>
+                    <ul className="space-y-2.5">
+                      {activeService.deliverables.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-start gap-2.5 text-sm text-[#A0A0A0] leading-relaxed"
+                        >
+                          <CheckCircle2 className="w-4 h-4 text-[#ED292E] mt-0.5 shrink-0" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="space-y-3">
+                    <h4 className="font-display text-xs font-semibold uppercase tracking-wider text-white">
+                      Business Benefits
+                    </h4>
+                    <ul className="space-y-2.5">
+                      {activeService.benefits.map((benefit) => (
+                        <li
+                          key={benefit}
+                          className="flex items-start gap-2.5 text-sm text-[#A0A0A0] leading-relaxed"
+                        >
+                          <Sparkles className="w-4 h-4 text-white/70 mt-0.5 shrink-0" />
+                          <span>{benefit}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
 
-                <div className="space-y-3">
-                  <h4 className="font-display text-xs font-semibold uppercase tracking-wider text-white">
-                    Business Benefits
-                  </h4>
-                  <ul className="space-y-2.5">
-                    {activeService.benefits.map((benefit) => (
-                      <li
-                        key={benefit}
-                        className="flex items-start gap-2.5 text-sm text-[#A0A0A0] leading-relaxed"
-                      >
-                        <Sparkles className="w-4 h-4 text-white/70 mt-0.5 shrink-0" />
-                        <span>{benefit}</span>
-                      </li>
-                    ))}
-                  </ul>
+                <div className="pt-4 border-t border-[#292929] flex flex-wrap items-center justify-between gap-4">
+                  <span className="text-xs text-[#A0A0A0]">
+                    Available standalone or integrated into custom monthly retainers
+                  </span>
+                  <MagneticButton
+                    onClick={() => {
+                      trackCtaInteraction(`Enquire Service: ${activeService.title}`, '/services');
+                      onEnquireService(activeService.title);
+                    }}
+                    className="inline-flex items-center px-5 py-2.5 rounded-lg bg-[#ED292E] hover:bg-[#d12025] text-white text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    <span>Enquire About {activeService.title}</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                  </MagneticButton>
                 </div>
-              </div>
-
-              <div className="pt-4 border-t border-[#292929] flex flex-wrap items-center justify-between gap-4">
-                <span className="text-xs text-[#A0A0A0]">
-                  Available standalone or integrated into custom monthly retainers
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    trackCtaInteraction(`Enquire Service: ${activeService.title}`, '/services');
-                    onEnquireService(activeService.title);
-                  }}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#ED292E] hover:bg-[#d12025] text-white text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  <span>Enquire About {activeService.title}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </motion.div>
 
@@ -236,12 +269,13 @@ export function ServicesSection({
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
             {PACKAGES_DATA.map((pkg) => (
-              <div
+              <TiltCard
                 key={pkg.id}
-                className={`rounded-2xl p-6 sm:p-7 border flex flex-col justify-between h-full min-w-0 overflow-hidden ${
+                maxTiltDeg={2.4}
+                className={`rounded-2xl p-6 sm:p-7 border flex flex-col justify-between h-full min-w-0 overflow-hidden transition-colors ${
                   pkg.highlighted
-                    ? 'bg-[#1B1B1B] border-[#ED292E]/70'
-                    : 'bg-[#090909] border-[#292929]'
+                    ? 'bg-[#1B1B1B] border-[#ED292E]/70 hover:border-[#ED292E]'
+                    : 'bg-[#090909] border-[#292929] hover:border-[#ED292E]/50'
                 }`}
               >
                 <div className="flex-1 flex flex-col space-y-5 min-w-0">
@@ -274,8 +308,7 @@ export function ServicesSection({
                 </div>
 
                 <div className="pt-6 mt-6 border-t border-[#292929]/60">
-                  <button
-                    type="button"
+                  <MagneticButton
                     onClick={() => {
                       trackCtaInteraction(`Enquire Package: ${pkg.name}`, '/packages');
                       onEnquireService(pkg.name);
@@ -283,17 +316,20 @@ export function ServicesSection({
                     className={`w-full py-3 px-4 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-center ${
                       pkg.highlighted
                         ? 'bg-[#ED292E] hover:bg-[#d12025] text-white'
-                        : 'bg-[#1B1B1B] hover:bg-[#242424] border border-[#292929] text-white'
+                        : 'bg-[#1B1B1B] hover:bg-[#242424] border border-[#292929] hover:border-[#ED292E]/60 text-white'
                     }`}
                   >
-                    Enquire About {pkg.name}
-                  </button>
+                    <span>Enquire About {pkg.name}</span>
+                  </MagneticButton>
                 </div>
-              </div>
+              </TiltCard>
             ))}
 
             {/* Advertising Management Charges */}
-            <div className="rounded-2xl p-6 sm:p-7 bg-[#090909] border border-[#292929] flex flex-col justify-between h-full min-w-0 overflow-hidden md:col-span-2 lg:col-span-1">
+            <TiltCard
+              maxTiltDeg={2.4}
+              className="rounded-2xl p-6 sm:p-7 bg-[#090909] border border-[#292929] hover:border-[#ED292E]/50 transition-colors flex flex-col justify-between h-full min-w-0 overflow-hidden md:col-span-2 lg:col-span-1"
+            >
               <div className="flex-1 flex flex-col space-y-5 min-w-0">
                 <div className="min-w-0">
                   <h4 className="font-display text-xl font-bold text-white leading-snug break-words">
@@ -308,7 +344,7 @@ export function ServicesSection({
                   {AD_MANAGEMENT_CHARGES.map((charge) => (
                     <div
                       key={charge.platform}
-                      className="p-4 rounded-xl bg-[#141414] border border-[#292929] space-y-2 min-w-0"
+                      className="p-4 rounded-xl bg-[#141414] border border-[#292929] hover:border-[#ED292E]/50 hover:-translate-y-0.5 transition-all duration-200 space-y-2 min-w-0"
                     >
                       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                         <span className="text-sm font-semibold text-white">
@@ -327,18 +363,17 @@ export function ServicesSection({
               </div>
 
               <div className="pt-6 mt-6 border-t border-[#292929]/60">
-                <button
-                  type="button"
+                <MagneticButton
                   onClick={() => {
                     trackCtaInteraction('Enquire Ad Management', '/packages');
                     onEnquireService('Digital Advertising');
                   }}
-                  className="w-full py-3 px-4 rounded-lg bg-[#1B1B1B] hover:bg-[#242424] border border-[#292929] text-white text-xs font-semibold transition-colors cursor-pointer text-center"
+                  className="w-full py-3 px-4 rounded-lg bg-[#1B1B1B] hover:bg-[#242424] border border-[#292929] hover:border-[#ED292E]/60 text-white text-xs font-semibold transition-colors cursor-pointer text-center"
                 >
-                  Launch an Ad Campaign
-                </button>
+                  <span>Launch an Ad Campaign</span>
+                </MagneticButton>
               </div>
-            </div>
+            </TiltCard>
           </div>
         </motion.div>
       </div>

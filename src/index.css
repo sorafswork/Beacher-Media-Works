@@ -90,6 +90,33 @@
   animation: bmw-line-sweep 5.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
+/* Periodic subtle light sheen across primary CTAs (desktop & mobile) */
+@keyframes bmw-cta-sheen {
+  0%, 62% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  88%, 100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.animate-cta-sheen {
+  animation: bmw-cta-sheen 5.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* Atmospheric dark studio gradient wash so sections never feel flat black */
+.bg-studio-radial {
+  background-image:
+    radial-gradient(ellipse 65% 50% at 15% 20%, rgba(237, 41, 46, 0.085), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 85% 75%, rgba(255, 255, 255, 0.035), transparent 70%);
+}
+
+.bg-studio-radial-alt {
+  background-image:
+    radial-gradient(ellipse 60% 48% at 82% 22%, rgba(237, 41, 46, 0.075), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 18% 80%, rgba(255, 255, 255, 0.03), transparent 70%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -102,7 +129,8 @@
     justify-content: center;
   }
 
-  .animate-line-sweep {
+  .animate-line-sweep,
+  .animate-cta-sheen {
     animation: none;
   }
 }

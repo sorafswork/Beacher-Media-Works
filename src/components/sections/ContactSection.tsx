@@ -4,6 +4,7 @@ import { Phone, MessageCircle, Send, CheckCircle2, AlertCircle } from 'lucide-re
 import { siteConfig } from '../../config/siteConfig';
 import { DEDICATED_SERVICES } from '../../data/agencyData';
 import { trackCtaInteraction } from '../../lib/analytics';
+import { MagneticButton } from '../ui/MotionPrimitives';
 
 interface ContactSectionProps {
   preselectedService?: string;
@@ -94,10 +95,10 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
     <section
       id="contact"
       data-scene="contact"
-      className="relative py-24 lg:py-32 border-t border-[#292929] bg-[#141414]/75"
+      className="relative py-20 lg:py-32 border-t border-[#292929] bg-[#141414]/60 bg-studio-radial"
     >
-      <div className="max-w-[1440px] mx-auto px-6 lg:px-12 space-y-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-6 lg:px-12 space-y-16 lg:space-y-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Column: Direct Call, WhatsApp & Brand Closing */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -119,45 +120,67 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
               </p>
             </div>
 
+            <div
+              data-motion-stage="contact"
+              aria-hidden="true"
+              className="w-full h-[195px] sm:h-[215px] lg:h-[235px]"
+            />
+
             {/* Direct Contact Actions */}
             <div className="space-y-4">
-              <a
+              <motion.a
                 href={siteConfig.contact.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackCtaInteraction('Contact WhatsApp Click', '/contact')}
-                className="w-full p-5 rounded-xl bg-[#1B1B1B] hover:bg-[#222] border border-[#292929] hover:border-[#ED292E] transition-colors flex items-center justify-between gap-4"
+                whileHover={{ y: -3, x: 2 }}
+                whileTap={{ scale: 0.985 }}
+                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                className="group w-full min-h-[76px] p-4 sm:p-5 rounded-xl bg-[#1B1B1B] hover:bg-[#222226] border border-[#292929] hover:border-[#ED292E] hover:shadow-[0_12px_28px_-12px_rgba(237,41,46,0.35)] transition-[background-color,border-color,box-shadow] flex items-center justify-between gap-4"
               >
-                <div className="flex items-center gap-4">
-                  <div className="w-11 h-11 rounded-lg bg-[#ED292E] text-white flex items-center justify-center shrink-0">
+                <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                  <div className="w-11 h-11 rounded-lg bg-[#ED292E] text-white flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
                     <MessageCircle className="w-5 h-5" />
                   </div>
-                  <div>
-                    <div className="text-sm font-semibold text-white">WhatsApp Direct Chat</div>
-                    <div className="text-xs text-[#A0A0A0]">Instant message on {siteConfig.contact.phoneDisplay}</div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-white group-hover:text-[#ED292E] transition-colors">
+                      WhatsApp Direct Chat
+                    </div>
+                    <div className="text-xs text-[#A0A0A0] truncate">
+                      Instant message on {siteConfig.contact.phoneDisplay}
+                    </div>
                   </div>
                 </div>
-                <span className="text-xs font-semibold text-[#ED292E]">Open Chat</span>
-              </a>
+                <span className="text-xs font-semibold text-[#ED292E] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5">
+                  Open Chat →
+                </span>
+              </motion.a>
 
-              <a
+              <motion.a
                 href={siteConfig.contact.callUrl}
                 onClick={() => trackCtaInteraction('Contact Direct Call Click', '/contact')}
-                className="w-full p-5 rounded-xl bg-[#1B1B1B] hover:bg-[#222] border border-[#292929] hover:border-[#ED292E] transition-colors flex items-center justify-between gap-4"
+                whileHover={{ y: -3, x: 2 }}
+                whileTap={{ scale: 0.985 }}
+                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                className="group w-full min-h-[76px] p-4 sm:p-5 rounded-xl bg-[#1B1B1B] hover:bg-[#222226] border border-[#292929] hover:border-[#ED292E] hover:shadow-[0_12px_28px_-12px_rgba(237,41,46,0.3)] transition-[background-color,border-color,box-shadow] flex items-center justify-between gap-4"
               >
-                <div className="flex items-center gap-4">
-                  <div className="w-11 h-11 rounded-lg bg-[#141414] border border-[#292929] text-white flex items-center justify-center shrink-0">
+                <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                  <div className="w-11 h-11 rounded-lg bg-[#141414] border border-[#292929] group-hover:border-[#ED292E]/60 text-white flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
                     <Phone className="w-5 h-5 text-[#ED292E]" />
                   </div>
-                  <div>
-                    <div className="text-sm font-semibold text-white">Direct Call</div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-white group-hover:text-[#ED292E] transition-colors">
+                      Direct Call
+                    </div>
                     <div className="text-sm font-mono-tabular text-[#A0A0A0]">
                       {siteConfig.contact.phoneDisplay}
                     </div>
                   </div>
                 </div>
-                <span className="text-xs font-semibold text-white">Call Now</span>
-              </a>
+                <span className="text-xs font-semibold text-white group-hover:text-[#ED292E] shrink-0 transition-all duration-200 group-hover:translate-x-0.5">
+                  Call Now →
+                </span>
+              </motion.a>
             </div>
           </motion.div>
 
@@ -171,7 +194,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
           >
             <form
               onSubmit={handleSubmit}
-              className="rounded-2xl bg-[#090909] border border-[#292929] p-6 sm:p-8 space-y-5"
+              className="rounded-2xl bg-[#090909]/95 border border-[#292929] p-5 sm:p-8 space-y-5 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.9)]"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
@@ -186,7 +209,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Your full name"
-                    className="clarity-mask w-full px-4 py-3 rounded-lg bg-[#141414] border border-[#292929] text-sm text-white placeholder-[#666] focus:outline-none focus:border-[#ED292E]"
+                    className="clarity-mask w-full min-h-[44px] px-4 py-3 rounded-lg bg-[#141414] border border-[#292929] text-sm text-white placeholder-[#666] transition-colors focus:outline-none focus:border-[#ED292E] focus:ring-1 focus:ring-[#ED292E]/40"
                   />
                 </div>
 
@@ -200,7 +223,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     placeholder="Your business or brand"
-                    className="w-full px-4 py-3 rounded-lg bg-[#141414] border border-[#292929] text-sm text-white placeholder-[#666] focus:outline-none focus:border-[#ED292E]"
+                    className="w-full min-h-[44px] px-4 py-3 rounded-lg bg-[#141414] border border-[#292929] text-sm text-white placeholder-[#666] transition-colors focus:outline-none focus:border-[#ED292E] focus:ring-1 focus:ring-[#ED292E]/40"
                   />
                 </div>
               </div>
@@ -218,7 +241,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                     value={mobileNumber}
                     onChange={(e) => setMobileNumber(e.target.value)}
                     placeholder="e.g. 98400 13535"
-                    className="clarity-mask w-full px-4 py-3 rounded-lg bg-[#141414] border border-[#292929] text-sm text-white placeholder-[#666] focus:outline-none focus:border-[#ED292E]"
+                    className="clarity-mask w-full min-h-[44px] px-4 py-3 rounded-lg bg-[#141414] border border-[#292929] text-sm text-white placeholder-[#666] transition-colors focus:outline-none focus:border-[#ED292E] focus:ring-1 focus:ring-[#ED292E]/40"
                   />
                 </div>
 
@@ -234,7 +257,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@company.com"
-                    className="clarity-mask w-full px-4 py-3 rounded-lg bg-[#141414] border border-[#292929] text-sm text-white placeholder-[#666] focus:outline-none focus:border-[#ED292E]"
+                    className="clarity-mask w-full min-h-[44px] px-4 py-3 rounded-lg bg-[#141414] border border-[#292929] text-sm text-white placeholder-[#666] transition-colors focus:outline-none focus:border-[#ED292E] focus:ring-1 focus:ring-[#ED292E]/40"
                   />
                 </div>
               </div>
@@ -247,7 +270,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                   id="contact-service"
                   value={serviceInterestedIn}
                   onChange={(e) => setServiceInterestedIn(e.target.value)}
-                  className="w-full px-4 py-3 rounded-lg bg-[#141414] border border-[#292929] text-sm text-white focus:outline-none focus:border-[#ED292E]"
+                  className="w-full min-h-[44px] px-4 py-3 rounded-lg bg-[#141414] border border-[#292929] text-sm text-white transition-colors focus:outline-none focus:border-[#ED292E] focus:ring-1 focus:ring-[#ED292E]/40"
                 >
                   {DEDICATED_SERVICES.map((s) => (
                     <option key={s.id} value={s.title}>
@@ -279,7 +302,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Tell us about your brand, campaign objectives, or timeline..."
-                  className="clarity-mask w-full px-4 py-3 rounded-lg bg-[#141414] border border-[#292929] text-sm text-white placeholder-[#666] focus:outline-none focus:border-[#ED292E]"
+                  className="clarity-mask w-full px-4 py-3 rounded-lg bg-[#141414] border border-[#292929] text-sm text-white placeholder-[#666] transition-colors focus:outline-none focus:border-[#ED292E] focus:ring-1 focus:ring-[#ED292E]/40"
                 />
               </div>
 
@@ -301,14 +324,14 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                 </div>
               )}
 
-              <button
+              <MagneticButton
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3.5 px-6 rounded-lg bg-[#ED292E] hover:bg-[#d12025] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full min-h-[48px] py-3.5 px-6 rounded-lg bg-[#ED292E] hover:bg-[#d12025] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center justify-center transition-colors cursor-pointer"
               >
-                <Send className="w-4 h-4" />
+                <Send className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 <span>{submitting ? 'Sending Enquiry...' : 'Submit Enquiry'}</span>
-              </button>
+              </MagneticButton>
             </form>
           </motion.div>
         </div>
@@ -321,10 +344,13 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           className="pt-12 border-t border-[#292929] flex flex-col items-center text-center space-y-3"
         >
-          <img
+          <motion.img
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             src={siteConfig.logoPath}
             alt="Beacher Media Works"
-            className="h-24 w-auto object-contain"
+            className="h-20 sm:h-24 w-auto object-contain"
             referrerPolicy="no-referrer"
           />
         </motion.div>

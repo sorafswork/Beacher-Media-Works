@@ -3,7 +3,7 @@ import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Navbar } from './components/Navbar';
-import { Continuous3DCanvas } from './components/Continuous3DCanvas';
+import { ThemeMorphStage } from './components/ThemeMorphStage';
 import { AnimatedDigitalBackground } from './components/AnimatedDigitalBackground';
 import { HeroSection } from './components/sections/HeroSection';
 import { AboutSection } from './components/sections/AboutSection';
@@ -15,6 +15,8 @@ import { ContactSection } from './components/sections/ContactSection';
 import { RegistrationPopup } from './components/RegistrationPopup';
 import { AdminDashboard } from './components/AdminDashboard';
 import { Footer } from './components/Footer';
+import { SplashScreen } from './components/SplashScreen';
+import { FloatingPromoBanner } from './components/FloatingPromoBanner';
 import { initAnalytics, trackPageView } from './lib/analytics';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -37,6 +39,8 @@ export default function App() {
   const [worksTab, setWorksTab] = useState<'projects' | 'industries'>('projects');
   const [selectedIndustryId, setSelectedIndustryId] = useState<string>('real-estate');
   const [contactService, setContactService] = useState<string>('Social Media Management');
+  const [splashDone, setSplashDone] = useState<boolean>(() => isAdminRoute);
+  const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
 
   const lenisRef = useRef<Lenis | null>(null);
   const lastTrackedSectionRef = useRef<string>('');
@@ -123,7 +127,7 @@ export default function App() {
   const navigateToSection = useCallback((sectionId: string) => {
     const el = document.getElementById(sectionId);
     if (!el) return;
-    setActiveSection(sectionId);
+    setActiveSection(sectionId === 'packages' ? 'services' : sectionId);
     if (lenisRef.current) {
       lenisRef.current.scrollTo(el, { offset: -64, duration: 1.05 });
     } else {
@@ -153,7 +157,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#090909] text-white relative selection:bg-[#ED292E] selection:text-white">
+    <div className="min-h-screen bg-[#090909] text-white relative overflow-x-hidden selection:bg-[#ED292E] selection:text-white">
       <Navbar
         activeSection={activeSection}
         onNavigateSection={navigateToSection}
@@ -164,14 +168,25 @@ export default function App() {
         }}
         isAdminRoute={isAdminRoute}
         onExitAdmin={exitAdmin}
+        onMobileMenuChange={setMobileNavOpen}
       />
+
+      {!isAdminRoute && !splashDone && (
+        <SplashScreen onComplete={() => setSplashDone(true)} />
+      )}
 
       {isAdminRoute ? (
         <AdminDashboard onBackToSite={exitAdmin} />
       ) : (
         <>
-          {/* Pinned Continuous 3D Storytelling Sculpture */}
-          <Continuous3DCanvas scrollProgress={scrollProgress} />
+          {/* Foreground Theme Morph Stage: Logo -> Particles -> Laptop -> Services -> Industries -> Contact */}
+          <ThemeMorphStage
+            ready={splashDone}
+            hidden={mobileNavOpen}
+            worksTab={worksTab}
+            selectedIndustryId={selectedIndustryId}
+            selectedServiceId={selectedServiceId}
+          />
 
           {/* Scroll-Reactive Animated Digital Background */}
           <AnimatedDigitalBackground scrollProgress={scrollProgress} />
@@ -214,6 +229,13 @@ export default function App() {
 
           {/* Voluntary Optional Registration Popup (12s dwell) */}
           <RegistrationPopup />
+
+          {/* Bottom-Right Floating Promotional Banner */}
+          <FloatingPromoBanner
+            ready={splashDone}
+            hidden={mobileNavOpen}
+            onNavigateTarget={navigateToSection}
+          />
         </>
       )}
     </div>
