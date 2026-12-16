@@ -22,7 +22,7 @@ export function AboutSection() {
     <section
       id="about"
       data-scene="about"
-      className="relative py-20 sm:py-24 lg:py-32 border-t border-[#292929] bg-[#090909]/55 bg-studio-radial-alt"
+      className="relative py-20 sm:py-24 lg:py-32 border-t border-[#292929] bg-[#090909]/35 bg-studio-radial-alt"
     >
       <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">

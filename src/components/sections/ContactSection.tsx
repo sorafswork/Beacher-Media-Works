@@ -95,7 +95,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
     <section
       id="contact"
       data-scene="contact"
-      className="relative py-20 lg:py-32 border-t border-[#292929] bg-[#141414]/60 bg-studio-radial"
+      className="relative py-20 lg:py-32 border-t border-[#292929] bg-[#141414]/42 bg-studio-radial"
     >
       <div className="max-w-[1440px] mx-auto px-5 sm:px-6 lg:px-12 space-y-16 lg:space-y-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">

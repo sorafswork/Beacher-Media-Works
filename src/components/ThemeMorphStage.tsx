@@ -34,6 +34,15 @@ function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
+/**
+ * Dual-layer Morph Stage:
+ * 1) Background Particle Layer (z-[2], behind <main className="z-10">):
+ *    All breaking-down, flying, and reassembling particles render strictly in the
+ *    background so they NEVER cover or disturb website words, cards, or crisp vector images.
+ * 2) Foreground Vector Stage Layer (z-[12], clipped strictly inside [data-motion-stage] rects):
+ *    Displays the crisp assembled Beacher Logo, Laptop System, Services Vectors,
+ *    Industry Artwork, Review Shield, FAQ Prism, and Contact Relay unobstructed.
+ */
 export function ThemeMorphStage({
   ready,
   hidden = false,
@@ -41,7 +50,8 @@ export function ThemeMorphStage({
   selectedIndustryId,
   selectedServiceId,
 }: ThemeMorphStageProps) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const bgCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const fgCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const libraryRef = useRef<Record<MorphSceneId, MorphTargetAsset> | null>(null);
 
   const stateRef = useRef({
@@ -65,7 +75,7 @@ export function ThemeMorphStage({
   stateRef.current.selectedIndustryId = selectedIndustryId;
   stateRef.current.selectedServiceId = selectedServiceId;
 
-  // Trigger a crisp local particle dissolve -> reassemble whenever user switches Works/Industries/Service
+  // Trigger a clean background particle morph burst when switching Works/Industries/Service
   useEffect(() => {
     const key = `${worksTab}:${selectedIndustryId}:${selectedServiceId ?? ''}`;
     if (stateRef.current.prevTargetKey && stateRef.current.prevTargetKey !== key) {
@@ -81,16 +91,18 @@ export function ThemeMorphStage({
   }, [ready]);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const bgCanvas = bgCanvasRef.current;
+    const fgCanvas = fgCanvasRef.current;
+    if (!bgCanvas || !fgCanvas) return;
+    const bgCtx = bgCanvas.getContext('2d');
+    const fgCtx = fgCanvas.getContext('2d');
+    if (!bgCtx || !fgCtx) return;
 
     let rafId = 0;
     let disposed = false;
 
     const isMobileInit = window.innerWidth < 768;
-    const particleCount = isMobileInit ? 720 : 1200;
+    const particleCount = isMobileInit ? 760 : 1280;
     const prefersReducedMotion =
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -103,9 +115,9 @@ export function ThemeMorphStage({
 
     for (let i = 0; i < particleCount; i++) {
       seedAngle[i] = ((i * 137.508) % 360) * (Math.PI / 180);
-      seedRadius[i] = 0.28 + ((i * 53) % 100) / 100 * 0.95;
+      seedRadius[i] = 0.28 + ((i * 53) % 100) / 100 * 0.98;
       seedPhase[i] = ((i * 29) % 100) / 100 * Math.PI * 2;
-      seedSize[i] = 1.4 + ((i * 17) % 100) / 100 * 2.1;
+      seedSize[i] = 1.5 + ((i * 17) % 100) / 100 * 2.2;
       seedDrift[i] = (((i * 41) % 100) / 100 - 0.5) * 2;
     }
 
@@ -117,10 +129,12 @@ export function ThemeMorphStage({
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
       height = window.innerHeight;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
+      for (const canvas of [bgCanvas, fgCanvas]) {
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+      }
     };
     resize();
 
@@ -166,8 +180,11 @@ export function ThemeMorphStage({
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bgCtx.clearRect(0, 0, width, height);
+
+      fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fgCtx.clearRect(0, 0, width, height);
 
       const lib = libraryRef.current;
       const st = stateRef.current;
@@ -188,6 +205,10 @@ export function ThemeMorphStage({
       const stages: Array<{
         anchor: AnchorKey;
         sceneId: MorphSceneId;
+        left: number;
+        top: number;
+        width: number;
+        height: number;
         cx: number;
         cy: number;
         drawW: number;
@@ -211,6 +232,10 @@ export function ThemeMorphStage({
         stages.push({
           anchor,
           sceneId: resolveSceneId(anchor),
+          left: rect.left,
+          top: rect.top,
+          width: rect.width,
+          height: rect.height,
           cx: rect.left + rect.width / 2,
           cy: rect.top + rect.height / 2,
           drawW,
@@ -223,7 +248,6 @@ export function ThemeMorphStage({
         return;
       }
 
-      // Compute anchor framing around upper-middle viewport focus
       const viewCenter = height * 0.46;
       let idxA = 0;
       let idxB = 0;
@@ -252,7 +276,6 @@ export function ThemeMorphStage({
       const stageA = stages[idxA];
       const stageB = stages[idxB];
 
-      // Stay crisp when dwelling near a section; dissolve, fly, and reassemble cleanly in between
       let morphT = 0;
       let scrollBurst = 0;
       let imgAlpha = 1;
@@ -269,9 +292,9 @@ export function ThemeMorphStage({
         imgAlpha = 1;
         activeVisual = 'B';
       } else {
-        const travel = (rawT - 0.2) / 0.6; // 0..1
+        const travel = (rawT - 0.2) / 0.6;
         morphT = smoothstep(travel);
-        scrollBurst = Math.sin(travel * Math.PI); // 0 -> 1 -> 0
+        scrollBurst = Math.sin(travel * Math.PI);
         if (travel < 0.24) {
           imgAlpha = 1 - travel / 0.24;
           activeVisual = 'A';
@@ -303,8 +326,11 @@ export function ThemeMorphStage({
         : Math.min(1.15, scrollBurst + localBurst * 0.65 + introScatter * 0.9);
       imgAlpha *= smoothstep((introEase - 0.48) / 0.52);
 
-      // Smooth flying trajectory between Stage A and Stage B rects
-      const arcOffset = Math.sin(morphT * Math.PI) * (width < 768 ? 28 : 95) * (idxA % 2 === 0 ? -1 : 1);
+      // Trajectory coordinates across the viewport
+      const arcOffset =
+        Math.sin(morphT * Math.PI) *
+        (width < 768 ? 28 : 95) *
+        (idxA % 2 === 0 ? -1 : 1);
       const curCx = lerp(stageA.cx, stageB.cx, morphT) + arcOffset;
       const curCy = lerp(stageA.cy, stageB.cy, morphT);
       const curW = lerp(stageA.drawW, stageB.drawW, morphT);
@@ -314,15 +340,18 @@ export function ThemeMorphStage({
       const tiltX = prefersReducedMotion ? 0 : st.smoothPx * 7;
       const tiltY = prefersReducedMotion ? 0 : st.smoothPy * 5;
 
-      // Clip gracefully below fixed 64px top navbar so particles never clash with header text
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 66, width, Math.max(0, height - 66));
-      ctx.clip();
+      // =========================================================================
+      // LAYER 1 (BACKGROUND z-[2]): Breakdown & Flight Particles
+      // Strictly behind <main className="z-10"> — never overlaps words or content
+      // =========================================================================
+      bgCtx.save();
+      bgCtx.beginPath();
+      bgCtx.rect(0, 66, width, Math.max(0, height - 66));
+      bgCtx.clip();
 
-      // Subtle studio spotlight under the current focal stage
-      const glowRadius = Math.max(curW, curH) * 0.56;
-      const bgGlow = ctx.createRadialGradient(
+      // Subtle atmospheric spotlight behind current focus
+      const glowRadius = Math.max(curW, curH) * 0.62;
+      const bgGlow = bgCtx.createRadialGradient(
         curCx + tiltX * 0.6,
         curCy + bobY + tiltY * 0.6,
         glowRadius * 0.08,
@@ -330,24 +359,24 @@ export function ThemeMorphStage({
         curCy + bobY,
         glowRadius
       );
-      bgGlow.addColorStop(0, `rgba(237, 41, 46, ${0.14 - totalBurst * 0.04})`);
+      bgGlow.addColorStop(0, `rgba(237, 41, 46, ${0.14 - totalBurst * 0.03})`);
       bgGlow.addColorStop(0.55, 'rgba(255, 255, 255, 0.035)');
       bgGlow.addColorStop(1, 'rgba(9, 9, 9, 0)');
-      ctx.fillStyle = bgGlow;
-      ctx.beginPath();
-      ctx.arc(curCx, curCy + bobY, glowRadius, 0, Math.PI * 2);
-      ctx.fill();
+      bgCtx.fillStyle = bgGlow;
+      bgCtx.beginPath();
+      bgCtx.arc(curCx, curCy + bobY, glowRadius, 0, Math.PI * 2);
+      bgCtx.fill();
 
       const assetA = lib[stageA.sceneId];
       const assetB = lib[stageB.sceneId];
 
-      // 1. Render Morphing Particle Stream (visible during assembly, scroll breaking, and transition)
+      // Background particles shine vividly during breakdown/flight and stay quiet when settled
       const particleOpacity = prefersReducedMotion
         ? 0
-        : Math.max(0.22, Math.min(1, 0.25 + totalBurst * 0.85));
+        : Math.min(0.95, 0.08 + totalBurst * 0.88);
 
       if (particleOpacity > 0.02 && assetA.points.length > 0 && assetB.points.length > 0) {
-        const spreadMax = Math.min(width, height) * (width < 768 ? 0.26 : 0.24);
+        const spreadMax = Math.min(width, height) * (width < 768 ? 0.28 : 0.25);
         const swirlT = now * 0.0032;
 
         for (let i = 0; i < particleCount; i++) {
@@ -357,7 +386,6 @@ export function ThemeMorphStage({
           const nx = lerp(pA.nx, pB.nx, morphT);
           const ny = lerp(pA.ny, pB.ny, morphT);
 
-          // Swirl curl dispersion when breaking apart between sections
           const ang = seedAngle[i] + swirlT * (0.45 + seedDrift[i] * 0.35);
           const scatterR = spreadMax * seedRadius[i] * totalBurst;
           const ox = Math.cos(ang + seedPhase[i]) * scatterR;
@@ -374,34 +402,58 @@ export function ThemeMorphStage({
           const g = Math.round(lerp(pA.g, pB.g, morphT));
           const b = Math.round(lerp(pA.b, pB.b, morphT));
 
-          // Particles subtly fade back behind crisp settled illustration, brighten during mid-flight morph
           const alpha =
             particleOpacity *
-            Math.max(0.18, 1 - imgAlpha * 0.76) *
-            (0.65 + 0.35 * Math.sin(seedPhase[i] + now * 0.004));
-
+            (0.68 + 0.32 * Math.sin(seedPhase[i] + now * 0.004));
           const sz = seedSize[i] * (0.85 + totalBurst * 0.55);
 
-          ctx.fillStyle = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
-          ctx.fillRect(px - sz * 0.5, py - sz * 0.5, sz, sz);
+          bgCtx.fillStyle = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
+          bgCtx.fillRect(px - sz * 0.5, py - sz * 0.5, sz, sz);
         }
       }
+      bgCtx.restore();
 
-      // 2. Crisp Settled Vector / Logo Artwork (fades in seamlessly once particles merge)
+      // =========================================================================
+      // LAYER 2 (FOREGROUND STAGE z-[12]): Crisp Settled Vector Image / Logo
+      // Clipped strictly inside its dedicated [data-motion-stage] box with zero stray dots
+      // =========================================================================
       if (imgAlpha > 0.01) {
         const settledStage = activeVisual === 'A' ? stageA : stageB;
         const settledAsset = lib[settledStage.sceneId];
-        const drawScaleX = 1 - Math.abs(st.smoothPx) * 0.025;
+        const clipTop = Math.max(66, settledStage.top - 8);
+        const clipBottom = settledStage.top + settledStage.height + 8;
 
-        ctx.save();
-        ctx.globalAlpha = imgAlpha;
-        ctx.translate(curCx + tiltX * 0.5, curCy + bobY + tiltY * 0.5);
-        ctx.scale(drawScaleX, 1);
-        ctx.drawImage(settledAsset.canvas, -curW / 2, -curH / 2, curW, curH);
-        ctx.restore();
+        if (clipBottom > clipTop) {
+          const drawScaleX = 1 - Math.abs(st.smoothPx) * 0.025;
+          const settleScale = lerp(0.92, 1, imgAlpha);
+
+          fgCtx.save();
+          fgCtx.beginPath();
+          fgCtx.rect(
+            settledStage.left - 12,
+            clipTop,
+            settledStage.width + 24,
+            clipBottom - clipTop
+          );
+          fgCtx.clip();
+
+          fgCtx.globalAlpha = imgAlpha;
+          fgCtx.translate(
+            settledStage.cx + tiltX * 0.5,
+            settledStage.cy + bobY + tiltY * 0.5
+          );
+          fgCtx.scale(drawScaleX * settleScale, settleScale);
+          fgCtx.drawImage(
+            settledAsset.canvas,
+            -settledStage.drawW / 2,
+            -settledStage.drawH / 2,
+            settledStage.drawW,
+            settledStage.drawH
+          );
+          fgCtx.restore();
+        }
       }
 
-      ctx.restore();
       rafId = requestAnimationFrame(tick);
     };
 
@@ -417,10 +469,17 @@ export function ThemeMorphStage({
   }, []);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="fixed inset-0 z-20 pointer-events-none"
-    />
+    <>
+      <canvas
+        ref={bgCanvasRef}
+        aria-hidden="true"
+        className="fixed inset-0 z-[2] pointer-events-none"
+      />
+      <canvas
+        ref={fgCanvasRef}
+        aria-hidden="true"
+        className="fixed inset-0 z-[12] pointer-events-none"
+      />
+    </>
   );
 }

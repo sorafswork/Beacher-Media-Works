@@ -44,7 +44,7 @@ export function ServicesSection({
     <section
       id="services"
       data-scene="services"
-      className="relative py-20 sm:py-24 lg:py-32 border-t border-[#292929] bg-[#141414]/60 bg-studio-radial"
+      className="relative py-20 sm:py-24 lg:py-32 border-t border-[#292929] bg-[#141414]/42 bg-studio-radial"
     >
       <div className="max-w-[1440px] mx-auto px-6 lg:px-12 space-y-16">
         {/* Header, Category Filter & Services Vector Motion Stage */}

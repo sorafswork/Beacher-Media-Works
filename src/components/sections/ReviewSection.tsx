@@ -78,7 +78,7 @@ export function ReviewSection({ onShareExperience }: ReviewSectionProps) {
     <section
       id="review"
       data-scene="review"
-      className="relative py-20 lg:py-32 border-t border-[#292929] bg-[#141414]/60 bg-studio-radial overflow-hidden"
+      className="relative py-20 lg:py-32 border-t border-[#292929] bg-[#141414]/42 bg-studio-radial overflow-hidden"
     >
       <div className="max-w-[1440px] mx-auto px-5 sm:px-6 lg:px-12 mb-12">
         <motion.div
