@@ -14,6 +14,12 @@ export const siteConfig = {
     callUrl: 'tel:+919840013535',
     whatsappUrl: 'https://wa.me/919840013535',
   },
+  socialLinks: {
+    linkedin: 'https://www.linkedin.com/company/beacher-media-works/',
+    facebook: 'https://www.facebook.com/beacherdigitech',
+    instagram:
+      'https://www.instagram.com/beacherdigitech?utm_source=ig_web_button_share_sheet&hvrq=ZDNlZDc0MzIxNw==',
+  },
   analytics: {
     ga4MeasurementId: import.meta.env.VITE_GA4_MEASUREMENT_ID || '',
     clarityProjectId: import.meta.env.VITE_CLARITY_PROJECT_ID || '',

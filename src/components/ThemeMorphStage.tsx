@@ -149,7 +149,10 @@ export function ThemeMorphStage({
       stateRef.current.pointerY = (touch.clientY / Math.max(1, height)) * 2 - 1;
     };
 
+    const visualViewport = window.visualViewport;
     window.addEventListener('resize', resize);
+    window.addEventListener('orientationchange', resize);
+    visualViewport?.addEventListener('resize', resize);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: true });
 
@@ -248,7 +251,8 @@ export function ThemeMorphStage({
         return;
       }
 
-      const viewCenter = height * 0.46;
+      const isMobile = width < 768;
+      const viewCenter = isMobile ? height * 0.43 : height * 0.46;
       let idxA = 0;
       let idxB = 0;
       let rawT = 0;
@@ -329,7 +333,7 @@ export function ThemeMorphStage({
       // Trajectory coordinates across the viewport
       const arcOffset =
         Math.sin(morphT * Math.PI) *
-        (width < 768 ? 28 : 95) *
+        (isMobile ? 16 : 95) *
         (idxA % 2 === 0 ? -1 : 1);
       const curCx = lerp(stageA.cx, stageB.cx, morphT) + arcOffset;
       const curCy = lerp(stageA.cy, stageB.cy, morphT);
@@ -344,9 +348,10 @@ export function ThemeMorphStage({
       // LAYER 1 (BACKGROUND z-[2]): Breakdown & Flight Particles
       // Strictly behind <main className="z-10"> — never overlaps words or content
       // =========================================================================
+      const headerClipTop = isMobile ? 64 : 66;
       bgCtx.save();
       bgCtx.beginPath();
-      bgCtx.rect(0, 66, width, Math.max(0, height - 66));
+      bgCtx.rect(0, headerClipTop, width, Math.max(0, height - headerClipTop));
       bgCtx.clip();
 
       // Subtle atmospheric spotlight behind current focus
@@ -376,7 +381,7 @@ export function ThemeMorphStage({
         : Math.min(0.95, 0.08 + totalBurst * 0.88);
 
       if (particleOpacity > 0.02 && assetA.points.length > 0 && assetB.points.length > 0) {
-        const spreadMax = Math.min(width, height) * (width < 768 ? 0.28 : 0.25);
+        const spreadMax = Math.min(width, height) * (isMobile ? 0.24 : 0.25);
         const swirlT = now * 0.0032;
 
         for (let i = 0; i < particleCount; i++) {
@@ -420,7 +425,7 @@ export function ThemeMorphStage({
       if (imgAlpha > 0.01) {
         const settledStage = activeVisual === 'A' ? stageA : stageB;
         const settledAsset = lib[settledStage.sceneId];
-        const clipTop = Math.max(66, settledStage.top - 8);
+        const clipTop = Math.max(headerClipTop, settledStage.top - 8);
         const clipBottom = settledStage.top + settledStage.height + 8;
 
         if (clipBottom > clipTop) {
@@ -463,6 +468,8 @@ export function ThemeMorphStage({
       disposed = true;
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('orientationchange', resize);
+      visualViewport?.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('touchmove', onTouchMove);
     };

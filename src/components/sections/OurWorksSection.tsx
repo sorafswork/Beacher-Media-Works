@@ -37,19 +37,21 @@ function ProjectLogoCard({ project }: { project: ClientProject }) {
       <div
         role="region"
         aria-label={`${project.name} preview`}
-        className={`pointer-events-none sm:pointer-events-auto absolute left-1/2 -translate-x-1/2 bottom-full mb-3 w-[min(300px,85vw)] z-30 rounded-xl bg-[#141414] border border-[#292929] shadow-2xl p-4 transition-all duration-200 ease-out ${
+        className={`pointer-events-none sm:pointer-events-auto absolute left-1/2 -translate-x-1/2 bottom-full mb-3 w-[min(308px,calc(100vw-2.5rem))] z-30 rounded-xl bg-[#141414] border border-[#292929] shadow-2xl p-4 transition-all duration-200 ease-out ${
           showPopup
             ? 'opacity-100 translate-y-0 visible'
             : 'opacity-0 translate-y-2 invisible'
         }`}
       >
         <div className="flex items-center gap-3.5">
-          <div className="w-16 h-16 rounded-lg bg-white p-2 shrink-0 flex items-center justify-center border border-[#292929]/40">
+          <div className="w-20 h-20 rounded-lg bg-white p-1.5 shrink-0 flex items-center justify-center border border-[#292929]/40 overflow-hidden">
             {!logoFailed ? (
               <img
                 src={project.logoPath}
                 alt={`${project.name} official logo`}
-                className="w-full h-full object-contain"
+                className={`w-full h-full object-contain ${
+                  project.id === 'suji-masala' ? 'scale-[1.55] translate-y-[12%]' : ''
+                }`}
                 referrerPolicy="no-referrer"
               />
             ) : (
@@ -100,13 +102,21 @@ function ProjectLogoCard({ project }: { project: ClientProject }) {
           className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ED292E] rounded-xl"
         >
           {/* Original Logo Display Preserving Proportions & Colours */}
-          <div className="h-36 w-full rounded-xl bg-white p-4 flex items-center justify-center overflow-hidden">
+          <div
+            className={`h-44 w-full rounded-xl bg-white flex items-center justify-center overflow-hidden ${
+              project.id === 'suji-masala' ? 'p-1' : 'p-2'
+            }`}
+          >
             {!logoFailed ? (
               <img
                 src={project.logoPath}
                 alt={`${project.name} official logo`}
                 onError={() => setLogoFailed(true)}
-                className="max-h-full max-w-full object-contain transition-transform duration-200 ease-out group-hover:scale-105"
+                className={`h-full w-full object-contain transition-transform duration-200 ease-out ${
+                  project.id === 'suji-masala'
+                    ? 'scale-[1.68] translate-y-[14%] group-hover:scale-[1.75]'
+                    : 'scale-[1.03] group-hover:scale-[1.08]'
+                }`}
                 referrerPolicy="no-referrer"
               />
             ) : (
@@ -221,7 +231,7 @@ export function OurWorksSection({
             <div
               data-motion-stage="works"
               aria-hidden="true"
-              className="w-full h-[220px] sm:h-[260px] lg:h-[310px]"
+              className="w-full h-[195px] sm:h-[250px] lg:h-[310px]"
             />
           </div>
         </motion.div>

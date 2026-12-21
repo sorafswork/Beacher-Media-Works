@@ -26,6 +26,8 @@ export interface ServiceDetail {
   deliverables: string[];
   benefits: string[];
   visualMotif: string;
+  imagePath: string;
+  imageAlt: string;
 }
 
 export interface ClientProject {
@@ -244,6 +246,8 @@ export const DEDICATED_SERVICES: ServiceDetail[] = [
       'Stronger audience trust through consistent visual storytelling',
     ],
     visualMotif: 'Synchronized multi-channel publishing cadence',
+    imagePath: '/src/assets/images/service_social_media_1797830734666.jpg',
+    imageAlt: 'Social media management studio desk with mobile visual feed grid',
   },
   {
     id: 'content-creation',
@@ -263,6 +267,8 @@ export const DEDICATED_SERVICES: ServiceDetail[] = [
       'Reusable creative library built for organic and paid channels',
     ],
     visualMotif: 'Editorial storytelling matrix',
+    imagePath: '/src/assets/images/creative_production_studio_1796637542872.jpg',
+    imageAlt: 'Creative content production studio for digital campaigns',
   },
   {
     id: 'digital-advertising',
@@ -282,6 +288,8 @@ export const DEDICATED_SERVICES: ServiceDetail[] = [
       'Transparent separation between management fees and media spend',
     ],
     visualMotif: 'Targeted acquisition reach ring',
+    imagePath: '/src/assets/images/service_digital_ads_1797830734683.jpg',
+    imageAlt: 'Digital advertising command display with glowing crimson signal arcs',
   },
   {
     id: 'seo-online-visibility',
@@ -301,6 +309,8 @@ export const DEDICATED_SERVICES: ServiceDetail[] = [
       'Higher search credibility for commercial and brand queries',
     ],
     visualMotif: 'Search authority index hierarchy',
+    imagePath: '/src/assets/images/service_seo_visibility_1797830735577.jpg',
+    imageAlt: 'Precision optical lenses representing SEO focus and search visibility',
   },
   {
     id: 'branding-creative-design',
@@ -320,6 +330,8 @@ export const DEDICATED_SERVICES: ServiceDetail[] = [
       'Unified customer perception from first impression to purchase',
     ],
     visualMotif: 'Geometric brand emblem precision',
+    imagePath: '/src/assets/images/service_branding_design_1797830737336.jpg',
+    imageAlt: 'Brand identity design desk with embossed stationery, compass, and crimson swatches',
   },
   {
     id: 'video-production',
@@ -339,6 +351,8 @@ export const DEDICATED_SERVICES: ServiceDetail[] = [
       'Polished motion storytelling that communicates value in seconds',
     ],
     visualMotif: 'Timeline frame & motion sequence',
+    imagePath: '/src/assets/images/service_video_production_1797830736383.jpg',
+    imageAlt: 'Commercial cinema camera on dolly track inside a dark film soundstage',
   },
   {
     id: 'website-development',
@@ -358,6 +372,8 @@ export const DEDICATED_SERVICES: ServiceDetail[] = [
       'Smooth visitor journeys that convert traffic into direct leads',
     ],
     visualMotif: 'Modular responsive grid architecture',
+    imagePath: '/src/assets/images/service_web_whatsapp_1797830738125.jpg',
+    imageAlt: 'Matte-black laptop and smartphone displaying sleek digital product geometry',
   },
   {
     id: 'lead-generation',
@@ -377,6 +393,8 @@ export const DEDICATED_SERVICES: ServiceDetail[] = [
       'Clear alignment between marketing spend and sales conversations',
     ],
     visualMotif: 'Funnel convergence telemetry',
+    imagePath: '/src/assets/images/service_digital_ads_1797830734683.jpg',
+    imageAlt: 'Lead generation funnel and performance campaign visualization display',
   },
   {
     id: 'performance-marketing',
@@ -396,6 +414,8 @@ export const DEDICATED_SERVICES: ServiceDetail[] = [
       'Continuous improvement in click-through and conversion efficiency',
     ],
     visualMotif: 'Attribution signal vector',
+    imagePath: '/src/assets/images/service_digital_ads_1797830734683.jpg',
+    imageAlt: 'Performance marketing analytics arcs and optimization display',
   },
   {
     id: 'whatsapp-marketing',
@@ -415,6 +435,8 @@ export const DEDICATED_SERVICES: ServiceDetail[] = [
       'Zero friction between ad discovery and live sales chat',
     ],
     visualMotif: 'Direct conversation relay node',
+    imagePath: '/src/assets/images/service_web_whatsapp_1797830738125.jpg',
+    imageAlt: 'Mobile-first WhatsApp marketing communication setup alongside laptop',
   },
 ];
 
@@ -489,7 +511,7 @@ export const ADDITIONAL_PORTFOLIO_CATEGORIES: PortfolioCategoryItem[] = [
     id: 'advertising-campaigns',
     title: 'Advertising Campaigns',
     subtitle: 'Meta and Google performance creatives built for lead capture',
-    statusNote: 'Campaign creative systems paired with ₹2,000/campaign ad management.',
+    statusNote: 'Campaign creative systems paired with ₹8,000/campaign ad management.',
   },
   {
     id: 'website-projects',
@@ -639,12 +661,12 @@ export const PACKAGES_DATA: PackageTier[] = [
 export const AD_MANAGEMENT_CHARGES: AdManagementCharge[] = [
   {
     platform: 'Meta Ads Management',
-    fee: '₹2,000 per campaign',
+    fee: '₹8,000 per campaign',
     scope: 'Campaign setup, audience targeting, creative structuring, and active pacing on Facebook & Instagram.',
   },
   {
     platform: 'Google Ads Management',
-    fee: '₹2,000 per campaign',
+    fee: '₹8,000 per campaign',
     scope: 'Keyword & search campaign setup, ad copy structuring, bidding alignment, and conversion tracking.',
   },
 ];
@@ -668,7 +690,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Do you manage advertising campaigns?',
     answer:
-      'Yes. We manage both Meta Ads and Google Ads campaigns with dedicated campaign management charges of ₹2,000 per campaign, separate from your direct advertising media budget.',
+      'Yes. We manage both Meta Ads and Google Ads campaigns with dedicated campaign management charges of ₹8,000 per campaign, separate from your direct advertising media budget.',
   },
   {
     question: 'How does your marketing process work?',
@@ -688,6 +710,6 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'How does advertising budget management work?',
     answer:
-      'Advertising management fees (₹2,000 per Meta Ads or Google Ads campaign) cover agency strategy, setup, targeting, and optimization. Your advertising media budget is paid directly to Meta or Google so you retain full visibility and control over ad spend.',
+      'Advertising management fees (₹8,000 per Meta Ads or Google Ads campaign) cover agency strategy, setup, targeting, and optimization. Your advertising media budget is paid directly to Meta or Google so you retain full visibility and control over ad spend.',
   },
 ];

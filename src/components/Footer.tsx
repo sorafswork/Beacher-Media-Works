@@ -3,6 +3,7 @@ import { Phone, MessageCircle, ArrowUp, Lock, ArrowUpRight } from 'lucide-react'
 import { siteConfig } from '../config/siteConfig';
 import { trackCtaInteraction } from '../lib/analytics';
 import { MagneticButton } from './ui/MotionPrimitives';
+import { SocialLinks } from './ui/SocialLinks';
 
 interface FooterProps {
   onNavigateSection: (sectionId: string) => void;
@@ -93,6 +94,13 @@ export function Footer({ onNavigateSection, onSelectService, onOpenAdmin }: Foot
               <span>153+ Clients</span>
               <span aria-hidden="true">·</span>
               <span>175+ Projects</span>
+            </div>
+
+            <div className="pt-2 space-y-2">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A0A0A0]">
+                Follow Us
+              </div>
+              <SocialLinks source="/footer" size="sm" />
             </div>
           </div>
 

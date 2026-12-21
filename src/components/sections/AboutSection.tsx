@@ -24,7 +24,7 @@ export function AboutSection() {
       data-scene="about"
       className="relative py-20 sm:py-24 lg:py-32 border-t border-[#292929] bg-[#090909]/35 bg-studio-radial-alt"
     >
-      <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-6 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Column: Dedicated System & Laptop Morph Stage + Primary Stats */}
           <motion.div
@@ -37,7 +37,7 @@ export function AboutSection() {
             <div
               data-motion-stage="about"
               aria-hidden="true"
-              className="w-full h-[215px] sm:h-[260px] lg:h-[340px]"
+              className="w-full h-[195px] sm:h-[250px] lg:h-[340px]"
             />
 
             {/* Primary Featured Stats */}

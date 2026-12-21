@@ -31,6 +31,7 @@ export function ServicesSection({
   onEnquireService,
 }: ServicesSectionProps) {
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('All');
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   const filteredServices =
     categoryFilter === 'All'
@@ -40,13 +41,17 @@ export function ServicesSection({
   const activeService =
     DEDICATED_SERVICES.find((s) => s.id === selectedServiceId) || DEDICATED_SERVICES[0];
 
+  const bannerImageSrc = failedImages[activeService.imagePath]
+    ? siteConfig.studioImage
+    : activeService.imagePath;
+
   return (
     <section
       id="services"
       data-scene="services"
       className="relative py-20 sm:py-24 lg:py-32 border-t border-[#292929] bg-[#141414]/42 bg-studio-radial"
     >
-      <div className="max-w-[1440px] mx-auto px-6 lg:px-12 space-y-16">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-6 lg:px-12 space-y-14 sm:space-y-16">
         {/* Header, Category Filter & Services Vector Motion Stage */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -102,7 +107,7 @@ export function ServicesSection({
             <div
               data-motion-stage="services"
               aria-hidden="true"
-              className="w-full h-[210px] sm:h-[250px] lg:h-[290px]"
+              className="w-full h-[195px] sm:h-[250px] lg:h-[290px]"
             />
           </div>
         </motion.div>
@@ -153,25 +158,38 @@ export function ServicesSection({
 
           {/* Right: Active Service Deep Detail */}
           <div className="lg:col-span-7 rounded-2xl bg-[#1B1B1B] border border-[#292929] overflow-hidden group/studio">
-            {/* Production Studio Visual Strip */}
+            {/* Service-Specific Studio Visual Strip */}
             <div className="relative h-52 sm:h-64 overflow-hidden border-b border-[#292929] bg-[#090909]">
-              <img
-                src={siteConfig.studioImage}
-                alt="Beacher Media Works Creative Studio"
-                className="w-full h-full object-cover opacity-70 transition-transform duration-700 ease-out group-hover/studio:scale-105"
-                referrerPolicy="no-referrer"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1B1B1B] via-[#1B1B1B]/40 to-transparent" />
-              <div className="absolute bottom-5 left-6 right-6 flex flex-wrap items-end justify-between gap-4">
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={activeService.id}
+                  initial={{ opacity: 0.25, scale: 1.06 }}
+                  animate={{ opacity: 0.85, scale: 1 }}
+                  exit={{ opacity: 0, scale: 1.02 }}
+                  transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                  src={bannerImageSrc}
+                  alt={activeService.imageAlt}
+                  onError={() =>
+                    setFailedImages((prev) => ({
+                      ...prev,
+                      [activeService.imagePath]: true,
+                    }))
+                  }
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover/studio:scale-105"
+                  referrerPolicy="no-referrer"
+                />
+              </AnimatePresence>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1B1B1B] via-[#1B1B1B]/45 to-transparent" />
+              <div className="absolute bottom-4 left-4 right-4 sm:bottom-5 sm:left-6 sm:right-6 flex flex-wrap items-end justify-between gap-2 sm:gap-4">
                 <div>
                   <div className="text-xs font-medium text-[#ED292E] mb-1">
                     {activeService.index} · {activeService.category}
                   </div>
-                  <h3 className="font-display text-2xl sm:text-3xl font-bold text-white">
+                  <h3 className="font-display text-xl sm:text-3xl font-bold text-white">
                     {activeService.title}
                   </h3>
                 </div>
-                <span className="text-xs text-[#A0A0A0]">{activeService.visualMotif}</span>
+                <span className="text-xs text-[#C8C8C8]">{activeService.visualMotif}</span>
               </div>
             </div>
 

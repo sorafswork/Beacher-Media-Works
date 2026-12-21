@@ -14,7 +14,7 @@ export function HeroSection({ onExploreServices, onLetsTalk }: HeroSectionProps)
     <section
       id="home"
       data-scene="home"
-      className="relative min-h-screen lg:h-screen lg:min-h-[640px] lg:max-h-[1080px] flex flex-col justify-between pt-20 pb-8 px-5 sm:px-6 lg:px-12 max-w-[1440px] mx-auto overflow-hidden bg-studio-radial"
+      className="relative min-h-[100svh] lg:h-screen lg:min-h-[640px] lg:max-h-[1080px] flex flex-col justify-between pt-20 pb-6 sm:pb-8 px-5 sm:px-6 lg:px-12 max-w-[1440px] mx-auto overflow-hidden bg-studio-radial"
     >
       {/* Responsive Split: Left-Aligned Hero Content + Dedicated Morphing Logo Stage */}
       <div className="flex-1 flex items-center">
@@ -86,7 +86,7 @@ export function HeroSection({ onExploreServices, onLetsTalk }: HeroSectionProps)
             <div
               data-motion-stage="home"
               aria-hidden="true"
-              className="w-full h-[195px] sm:h-[245px] lg:h-[430px]"
+              className="w-full h-[180px] sm:h-[235px] lg:h-[430px]"
             />
           </div>
         </div>

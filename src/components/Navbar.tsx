@@ -25,6 +25,7 @@ import { siteConfig } from '../config/siteConfig';
 import { SERVICES_MEGA_MENU, INDUSTRIES_DATA } from '../data/agencyData';
 import { trackCtaInteraction } from '../lib/analytics';
 import { MagneticButton } from './ui/MotionPrimitives';
+import { SocialLinks } from './ui/SocialLinks';
 
 interface NavbarProps {
   activeSection: string;
@@ -157,15 +158,15 @@ export function Navbar({
       ref={navRef}
       className="fixed top-0 left-0 right-0 z-50 bg-[#090909]/95 border-b border-[#292929]"
     >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-6">
-        {/* Zone 1: Transparent Original Brand Logo & Wordmark */}
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 h-16 flex items-center justify-between gap-3 sm:gap-5">
+        {/* Zone 1: Transparent Original Brand Logo, Full Name & Tagline */}
         <button
           type="button"
           onClick={() => handleNavClick('home')}
-          className="flex items-center gap-3 text-left shrink-0 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ED292E] rounded-lg"
-          aria-label="Beacher Media Works Home"
+          className="flex items-center gap-2.5 sm:gap-3 text-left shrink-0 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ED292E] rounded-lg min-w-0"
+          aria-label="Beacher Media Works — From Your Passion to People's Hearts."
         >
-          <span className="inline-flex items-center justify-center h-9 w-9 shrink-0">
+          <span className="inline-flex items-center justify-center h-9 w-9 sm:h-10 sm:w-10 shrink-0">
             <img
               src={siteConfig.logoMarkPath}
               alt="Beacher Media Works Logo"
@@ -173,13 +174,18 @@ export function Navbar({
               referrerPolicy="no-referrer"
             />
           </span>
-          <span className="font-display font-semibold text-base tracking-tight text-white whitespace-nowrap">
-            Beacher Media Works
+          <span className="flex flex-col leading-none min-w-0">
+            <span className="font-display font-bold text-[15px] sm:text-base tracking-tight text-white whitespace-nowrap">
+              {siteConfig.companyName}
+            </span>
+            <span className="mt-1 text-[9px] sm:text-[10px] font-medium tracking-[0.04em] text-[#ED292E] whitespace-nowrap">
+              {siteConfig.tagline}
+            </span>
           </span>
         </button>
 
         {/* Zone 2: Exact Main Navigation */}
-        <nav className="hidden lg:flex items-center gap-4 xl:gap-6" aria-label="Main Navigation">
+        <nav className="hidden lg:flex items-center lg:gap-1.5 xl:gap-5" aria-label="Main Navigation">
           <button type="button" onClick={() => handleNavClick('home')} className={navButtonClass('home')}>
             <span>HOME</span>
             {renderActiveBar('home')}
@@ -265,7 +271,7 @@ export function Navbar({
                     ))}
                   </div>
                   <div className="mt-6 pt-4 border-t border-[#292929] flex items-center justify-between text-xs text-[#A0A0A0]">
-                    <span>Basic Starter Package from ₹16,000 · Meta &amp; Google Ads Management ₹2,000/campaign</span>
+                    <span>Basic Starter Package from ₹16,000 · Meta &amp; Google Ads Management ₹8,000/campaign</span>
                     <button
                       type="button"
                       onClick={() => handleNavClick('services')}
@@ -566,6 +572,11 @@ export function Navbar({
             >
               <span>WhatsApp Us</span>
             </a>
+          </div>
+
+          <div className="pt-3 flex items-center justify-between gap-3">
+            <span className="text-xs font-medium text-[#A0A0A0]">Follow Us</span>
+            <SocialLinks source="/mobile-menu" size="sm" />
           </div>
         </motion.div>
         )}

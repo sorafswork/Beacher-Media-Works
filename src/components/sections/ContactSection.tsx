@@ -5,6 +5,7 @@ import { siteConfig } from '../../config/siteConfig';
 import { DEDICATED_SERVICES } from '../../data/agencyData';
 import { trackCtaInteraction } from '../../lib/analytics';
 import { MagneticButton } from '../ui/MotionPrimitives';
+import { SocialLinks } from '../ui/SocialLinks';
 
 interface ContactSectionProps {
   preselectedService?: string;
@@ -181,6 +182,13 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                   Call Now →
                 </span>
               </motion.a>
+
+              <div className="pt-2 space-y-2.5">
+                <div className="text-xs font-semibold uppercase tracking-[0.16em] text-[#A0A0A0]">
+                  Follow Beacher Media Works
+                </div>
+                <SocialLinks source="/contact" showLabels />
+              </div>
             </div>
           </motion.div>
 
@@ -350,7 +358,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             src={siteConfig.logoPath}
             alt="Beacher Media Works"
-            className="h-20 sm:h-24 w-auto object-contain"
+            className="h-40 sm:h-52 lg:h-60 w-auto max-w-[90vw] object-contain"
             referrerPolicy="no-referrer"
           />
         </motion.div>
