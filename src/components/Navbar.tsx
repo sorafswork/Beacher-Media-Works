@@ -138,7 +138,7 @@ export function Navbar({
   };
 
   const navButtonClass = (section: string) =>
-    `relative px-2.5 py-1.5 text-xs font-medium tracking-wider uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+    `relative px-2 xl:px-2.5 py-1.5 text-[11px] xl:text-xs font-medium tracking-wider uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
       !isAdminRoute && activeSection === section
         ? 'text-white'
         : 'text-[#A0A0A0] hover:text-white'
@@ -156,36 +156,39 @@ export function Navbar({
   return (
     <header
       ref={navRef}
-      className="fixed top-0 left-0 right-0 z-50 bg-[#090909]/95 border-b border-[#292929]"
+      className="fixed top-0 left-0 right-0 w-full z-50 bg-[#090909]/96 border-b border-[#292929] overflow-x-clip"
     >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 h-16 flex items-center justify-between gap-3 sm:gap-5">
+      <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 xl:px-10 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Zone 1: Transparent Original Brand Logo, Full Name & Tagline */}
         <button
           type="button"
           onClick={() => handleNavClick('home')}
-          className="flex items-center gap-2.5 sm:gap-3 text-left shrink-0 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ED292E] rounded-lg min-w-0"
+          className="flex items-center gap-2 sm:gap-2.5 text-left shrink min-w-0 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ED292E] rounded-lg"
           aria-label="Beacher Media Works — From Your Passion to People's Hearts."
         >
-          <span className="inline-flex items-center justify-center h-9 w-9 sm:h-10 sm:w-10 shrink-0">
+          <span className="inline-flex items-center justify-center h-8 w-8 sm:h-9 sm:w-9 shrink-0">
             <img
               src={siteConfig.logoMarkPath}
               alt="Beacher Media Works Logo"
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
               className="h-full w-full object-contain"
               referrerPolicy="no-referrer"
             />
           </span>
           <span className="flex flex-col leading-none min-w-0">
-            <span className="font-display font-bold text-[15px] sm:text-base tracking-tight text-white whitespace-nowrap">
+            <span className="font-display font-bold text-[13px] sm:text-[15px] tracking-tight text-white truncate">
               {siteConfig.companyName}
             </span>
-            <span className="mt-1 text-[9px] sm:text-[10px] font-medium tracking-[0.04em] text-[#ED292E] whitespace-nowrap">
+            <span className="mt-0.5 text-[8px] sm:text-[9.5px] font-medium tracking-[0.02em] sm:tracking-[0.04em] text-[#ED292E] truncate">
               {siteConfig.tagline}
             </span>
           </span>
         </button>
 
         {/* Zone 2: Exact Main Navigation */}
-        <nav className="hidden lg:flex items-center lg:gap-1.5 xl:gap-5" aria-label="Main Navigation">
+        <nav className="hidden lg:flex items-center lg:gap-1 xl:gap-4 shrink-0" aria-label="Main Navigation">
           <button type="button" onClick={() => handleNavClick('home')} className={navButtonClass('home')}>
             <span>HOME</span>
             {renderActiveBar('home')}
@@ -391,7 +394,7 @@ export function Navbar({
               trackCtaInteraction('Navbar Let’s Talk', activeSection);
               handleNavClick('contact');
             }}
-            className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#ED292E] hover:bg-[#d12025] text-white text-xs font-semibold tracking-wide transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 xl:px-4 py-1.5 sm:py-2 rounded-lg bg-[#ED292E] hover:bg-[#d12025] text-white text-[11px] xl:text-xs font-semibold tracking-wide transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>Let&apos;s Talk</span>
             <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -401,9 +404,9 @@ export function Navbar({
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="lg:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 rounded-lg border border-[#292929] bg-[#141414] text-white hover:border-[#ED292E] active:scale-95 transition-all cursor-pointer"
+            className="lg:hidden h-9 w-9 sm:h-10 sm:w-10 shrink-0 inline-flex items-center justify-center rounded-lg border border-[#292929] bg-[#141414] text-white hover:border-[#ED292E] active:scale-95 transition-all cursor-pointer"
           >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {mobileOpen ? <X className="w-4 h-4 sm:w-5 sm:h-5" /> : <Menu className="w-4 h-4 sm:w-5 sm:h-5" />}
           </button>
         </div>
       </div>

@@ -33,8 +33,8 @@ interface MagneticButtonProps extends Omit<HTMLMotionProps<'button'>, 'children'
 export function MagneticButton({
   children,
   className = '',
-  strength = 0.22,
-  ambientSheen = true,
+  strength = 0.14,
+  ambientSheen = false,
   type = 'button',
   ...props
 }: MagneticButtonProps) {
@@ -69,9 +69,8 @@ export function MagneticButton({
       whileHover={
         canHover
           ? {
-              y: -2,
-              scale: 1.02,
-              boxShadow: '0 10px 28px -8px rgba(237, 41, 46, 0.45)',
+              y: -1.5,
+              scale: 1.015,
             }
           : undefined
       }
@@ -114,7 +113,7 @@ interface TiltCardProps {
 export function TiltCard({
   children,
   className = '',
-  maxTiltDeg = 3.8,
+  maxTiltDeg = 2,
 }: TiltCardProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const { canHover, reducedMotion } = useMotionEnvironment();
@@ -170,8 +169,7 @@ export function TiltCard({
       whileHover={
         canHover
           ? {
-              y: -4,
-              boxShadow: '0 14px 36px -14px rgba(237, 41, 46, 0.25)',
+              y: -2,
             }
           : undefined
       }

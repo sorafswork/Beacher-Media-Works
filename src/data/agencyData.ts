@@ -712,4 +712,14 @@ export const FAQ_ITEMS: FaqItem[] = [
     answer:
       'Advertising management fees (₹8,000 per Meta Ads or Google Ads campaign) cover agency strategy, setup, targeting, and optimization. Your advertising media budget is paid directly to Meta or Google so you retain full visibility and control over ad spend.',
   },
+  {
+    question: 'Do you provide digital marketing and SEO services in Chennai?',
+    answer:
+      'Yes. Beacher Media Works supports businesses across Chennai and beyond with integrated digital marketing, SEO & Online Visibility, social media management, Google Ads and Meta Ads management, branding, lead generation, and website development.',
+  },
+  {
+    question: 'How does Beacher Media Works structure project communication and reporting?',
+    answer:
+      'Every engagement begins with goal discovery and clear scope definition. Clients receive structured monthly content calendars, transparent separation between agency fees and ad spend, and regular engagement, visibility, and enquiry reporting.',
+  },
 ];

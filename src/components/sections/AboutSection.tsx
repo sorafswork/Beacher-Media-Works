@@ -22,146 +22,207 @@ export function AboutSection() {
     <section
       id="about"
       data-scene="about"
-      className="relative py-20 sm:py-24 lg:py-32 border-t border-[#292929] bg-[#090909]/35 bg-studio-radial-alt"
+      className="relative py-10 sm:py-14 lg:py-20 border-t border-[#292929] bg-[#090909]/40"
     >
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-6 lg:px-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Left Column: Dedicated System & Laptop Morph Stage + Primary Stats */}
+      <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-12 space-y-6 lg:space-y-0">
+        {/* Top Side-by-Side Row (Desktop & Mobile): Morph Stage + Narrative */}
+        <div className="grid grid-cols-12 gap-3 sm:gap-6 lg:gap-10 items-start">
+          {/* Left Column: Laptop System Morph Stage + Featured Stats (desktop stacks right below stage) */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 space-y-6"
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="col-span-5 space-y-3 sm:space-y-4 min-w-0"
           >
             <div
               data-motion-stage="about"
               aria-hidden="true"
-              className="w-full h-[195px] sm:h-[250px] lg:h-[340px]"
+              className="w-full h-[135px] sm:h-[210px] lg:h-[285px]"
             />
 
-            {/* Primary Featured Stats */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="hidden lg:grid grid-cols-2 gap-3.5">
               {AGENCY_STATS.slice(0, 2).map((stat) => (
                 <TiltCard
                   key={stat.label}
-                  maxTiltDeg={2.5}
-                  className="p-5 rounded-xl bg-[#141414] border border-[#292929] hover:border-[#ED292E]/50 transition-colors"
+                  maxTiltDeg={1.8}
+                  className="p-4 rounded-xl bg-[#141414] border border-[#292929] hover:border-[#ED292E]/50 transition-colors"
                 >
-                  <div className="text-3xl sm:text-4xl font-bold text-white">
+                  <div className="text-3xl font-bold text-white">
                     <AnimatedCounter target={stat.value} suffix={stat.suffix} />
                   </div>
-                  <div className="text-sm font-medium text-[#ED292E] mt-1">{stat.label}</div>
+                  <div className="text-xs font-medium text-[#ED292E] mt-1">{stat.label}</div>
                 </TiltCard>
               ))}
             </div>
           </motion.div>
 
-          {/* Right Column: Narrative, Interactive Pillars & Why Choose Us */}
+          {/* Right Column: Identity Heading & Desktop Pillars */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 space-y-8"
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="col-span-7 space-y-4 lg:space-y-6 min-w-0"
           >
-            <div className="space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ED292E]">
+            <div className="space-y-2 sm:space-y-3">
+              <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[#ED292E]">
                 Scene 02 · Company Identity
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
+              <h2 className="font-display text-lg sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-tight">
                 Built on 16+ years of creative strategy and digital craft.
               </h2>
-              <p className="text-base text-[#A0A0A0] leading-relaxed">
+              <p className="text-[11px] sm:text-sm lg:text-base text-[#A0A0A0] leading-relaxed">
                 From Brand Identity to Company Strength: our circular mark expands into an integrated
                 agency of strategists, creatives, and performance specialists.
               </p>
             </div>
-            <div className="rounded-2xl bg-[#141414]/95 border border-[#292929] hover:border-[#ED292E]/40 transition-colors p-5 sm:p-8 space-y-6">
-              {/* Interactive Tab Switcher with Sliding Indicator */}
-              <div className="flex flex-wrap gap-2 border-b border-[#292929] pb-4">
-                {PILLAR_TABS.map((tab) => {
-                  const isActive = activePillar === tab.key;
-                  return (
-                    <motion.button
-                      key={tab.key}
-                      type="button"
-                      whileTap={{ scale: 0.96 }}
-                      onClick={() => setActivePillar(tab.key)}
-                      className={`relative px-3.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                        isActive
-                          ? 'text-white'
-                          : 'bg-[#1B1B1B] text-[#A0A0A0] hover:text-white border border-[#292929] hover:border-[#444]'
-                      }`}
+
+            {/* Desktop Pillars Box (nested cleanly on lg+, full-width below on mobile for readability) */}
+            <div className="hidden lg:block space-y-5">
+              <div className="rounded-2xl bg-[#141414]/95 border border-[#292929] p-6 space-y-5">
+                <div className="flex flex-wrap gap-2 border-b border-[#292929] pb-3.5">
+                  {PILLAR_TABS.map((tab) => {
+                    const isActive = activePillar === tab.key;
+                    return (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        onClick={() => setActivePillar(tab.key)}
+                        className={`relative px-3.5 py-2 min-h-[36px] rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                          isActive
+                            ? 'text-white'
+                            : 'bg-[#1B1B1B] text-[#A0A0A0] hover:text-white border border-[#292929]'
+                        }`}
+                      >
+                        {isActive && (
+                          <motion.span
+                            layoutId="about-pillar-active-desktop"
+                            transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                            className="absolute inset-0 rounded-lg bg-[#ED292E]"
+                          />
+                        )}
+                        <span className="relative z-10">{tab.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="min-h-[86px]">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activePillar}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.18 }}
                     >
-                      {isActive && (
-                        <motion.span
-                          layoutId="about-pillar-active"
-                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                          className="absolute inset-0 rounded-lg bg-[#ED292E] -z-0"
-                        />
-                      )}
-                      <span className="relative z-10">{tab.label}</span>
-                    </motion.button>
-                  );
-                })}
+                      <h3 className="font-display text-lg font-semibold text-white mb-2">
+                        {PILLAR_TABS.find((t) => t.key === activePillar)?.label}
+                      </h3>
+                      <p className="text-sm text-[#A0A0A0] leading-relaxed">
+                        {ABOUT_PILLARS[activePillar]}
+                      </p>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
+                <div className="pt-4 border-t border-[#292929]">
+                  <h4 className="font-display text-xs font-semibold uppercase tracking-wider text-white mb-3">
+                    Why Choose Us
+                  </h4>
+                  <ul className="grid grid-cols-2 gap-3">
+                    {ABOUT_PILLARS.whyChooseUs.map((point) => (
+                      <li
+                        key={point}
+                        className="flex items-start gap-2.5 text-xs text-[#A0A0A0] leading-relaxed"
+                      >
+                        <Check className="w-3.5 h-3.5 text-[#ED292E] mt-0.5 shrink-0" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
 
-              {/* Active Pillar Copy */}
-              <div className="min-h-[110px]">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activePillar}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              <div className="grid grid-cols-4 gap-3.5">
+                {AGENCY_STATS.map((stat) => (
+                  <TiltCard
+                    key={stat.label}
+                    maxTiltDeg={1.8}
+                    className="p-4 rounded-xl bg-[#1B1B1B] border border-[#292929] hover:border-[#ED292E]/50 transition-colors"
                   >
-                    <h3 className="font-display text-xl font-semibold text-white mb-3">
-                      {PILLAR_TABS.find((t) => t.key === activePillar)?.label}
-                    </h3>
-                    <p className="text-base text-[#A0A0A0] leading-relaxed">
-                      {ABOUT_PILLARS[activePillar]}
-                    </p>
-                  </motion.div>
-                </AnimatePresence>
+                    <div className="text-2xl font-bold text-white">
+                      <AnimatedCounter target={stat.value} suffix={stat.suffix} />
+                    </div>
+                    <div className="text-xs font-medium text-[#A0A0A0] mt-1">{stat.label}</div>
+                  </TiltCard>
+                ))}
               </div>
-
-              {/* Why Choose Us */}
-              <div className="pt-6 border-t border-[#292929]">
-                <h4 className="font-display text-sm font-semibold uppercase tracking-wider text-white mb-4">
-                  Why Choose Us
-                </h4>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  {ABOUT_PILLARS.whyChooseUs.map((point) => (
-                    <li
-                      key={point}
-                      className="flex items-start gap-3 text-sm text-[#A0A0A0] hover:text-white hover:translate-x-1 transition-all duration-200 leading-relaxed"
-                    >
-                      <Check className="w-4 h-4 text-[#ED292E] mt-1 shrink-0" />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            {/* Full 4-Stat Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {AGENCY_STATS.map((stat) => (
-                <TiltCard
-                  key={stat.label}
-                  maxTiltDeg={2.5}
-                  className="p-5 rounded-xl bg-[#1B1B1B] border border-[#292929] hover:border-[#ED292E]/50 transition-colors flex flex-col justify-between"
-                >
-                  <div className="text-2xl sm:text-3xl font-bold text-white">
-                    <AnimatedCounter target={stat.value} suffix={stat.suffix} />
-                  </div>
-                  <div className="text-xs font-medium text-[#A0A0A0] mt-2">{stat.label}</div>
-                </TiltCard>
-              ))}
             </div>
           </motion.div>
+        </div>
+
+        {/* Mobile/Tablet Compact Pillars & Stats (2-col & 4-col grid matching desktop feel) */}
+        <div className="lg:hidden space-y-4">
+          <div className="grid grid-cols-4 gap-2">
+            {AGENCY_STATS.map((stat) => (
+              <div
+                key={stat.label}
+                className="p-2.5 sm:p-3.5 rounded-xl bg-[#1B1B1B] border border-[#292929] text-center"
+              >
+                <div className="text-base sm:text-xl font-bold text-white leading-tight">
+                  <AnimatedCounter target={stat.value} suffix={stat.suffix} />
+                </div>
+                <div className="text-[9px] sm:text-[11px] font-medium text-[#A0A0A0] mt-0.5 leading-tight">
+                  {stat.label}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-xl bg-[#141414]/95 border border-[#292929] p-3.5 sm:p-5 space-y-3.5">
+            <div className="flex flex-wrap gap-1.5 border-b border-[#292929] pb-3">
+              {PILLAR_TABS.map((tab) => {
+                const isActive = activePillar === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setActivePillar(tab.key)}
+                    className={`px-2.5 py-1.5 rounded-md text-[10.5px] sm:text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                      isActive
+                        ? 'bg-[#ED292E] text-white'
+                        : 'bg-[#1B1B1B] text-[#A0A0A0] border border-[#292929]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="space-y-1.5">
+              <h3 className="font-display text-sm sm:text-base font-semibold text-white">
+                {PILLAR_TABS.find((t) => t.key === activePillar)?.label}
+              </h3>
+              <p className="text-xs sm:text-sm text-[#A0A0A0] leading-relaxed">
+                {ABOUT_PILLARS[activePillar]}
+              </p>
+            </div>
+
+            <ul className="grid grid-cols-2 gap-2 pt-3 border-t border-[#292929]">
+              {ABOUT_PILLARS.whyChooseUs.map((point) => (
+                <li
+                  key={point}
+                  className="flex items-start gap-1.5 text-[10.5px] sm:text-xs text-[#A0A0A0] leading-snug"
+                >
+                  <Check className="w-3 h-3 text-[#ED292E] mt-0.5 shrink-0" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </section>

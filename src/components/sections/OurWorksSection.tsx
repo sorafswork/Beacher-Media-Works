@@ -37,18 +37,20 @@ function ProjectLogoCard({ project }: { project: ClientProject }) {
       <div
         role="region"
         aria-label={`${project.name} preview`}
-        className={`pointer-events-none sm:pointer-events-auto absolute left-1/2 -translate-x-1/2 bottom-full mb-3 w-[min(308px,calc(100vw-2.5rem))] z-30 rounded-xl bg-[#141414] border border-[#292929] shadow-2xl p-4 transition-all duration-200 ease-out ${
+        className={`pointer-events-none sm:pointer-events-auto absolute left-1/2 -translate-x-1/2 bottom-full mb-3 w-[min(296px,calc(100vw-2rem))] z-30 rounded-xl bg-[#141414] border border-[#292929] shadow-2xl p-3.5 transition-all duration-200 ease-out ${
           showPopup
             ? 'opacity-100 translate-y-0 visible'
             : 'opacity-0 translate-y-2 invisible'
         }`}
       >
-        <div className="flex items-center gap-3.5">
-          <div className="w-20 h-20 rounded-lg bg-white p-1.5 shrink-0 flex items-center justify-center border border-[#292929]/40 overflow-hidden">
+        <div className="flex items-center gap-3">
+          <div className="w-16 h-16 rounded-lg bg-white p-1.5 shrink-0 flex items-center justify-center border border-[#292929]/40 overflow-hidden">
             {!logoFailed ? (
               <img
                 src={project.logoPath}
-                alt={`${project.name} official logo`}
+                alt={`${project.name} — ${project.sector} client logo`}
+                loading="lazy"
+                decoding="async"
                 className={`w-full h-full object-contain ${
                   project.id === 'suji-masala' ? 'scale-[1.55] translate-y-[12%]' : ''
                 }`}
@@ -72,7 +74,7 @@ function ProjectLogoCard({ project }: { project: ClientProject }) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackCtaInteraction(`Visit Client: ${project.name}`, '/works')}
-              className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#ED292E] hover:text-white transition-colors pointer-events-auto"
+              className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#ED292E] hover:text-white transition-colors pointer-events-auto"
             >
               <span>Visit Website</span>
               <ExternalLink className="w-3 h-3" />
@@ -81,17 +83,16 @@ function ProjectLogoCard({ project }: { project: ClientProject }) {
         </div>
       </div>
 
-      {/* Main Clickable Project Logo Card with Subtle 3D Tilt */}
+      {/* Main Clickable Project Logo Card */}
       <TiltCard
-        maxTiltDeg={3}
-        className="rounded-2xl bg-[#1B1B1B] border border-[#292929] group-hover:border-[#ED292E]/70 transition-colors p-5 flex flex-col justify-between h-full"
+        maxTiltDeg={2}
+        className="rounded-xl sm:rounded-2xl bg-[#1B1B1B] border border-[#292929] group-hover:border-[#ED292E]/70 transition-colors p-2.5 sm:p-4 flex flex-col justify-between h-full"
       >
         <a
           href={project.website}
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => {
-            // On touch-first mobile viewports, first tap reveals preview if not already open; second tap or explicit button visits site
             if (window.matchMedia('(hover: none)').matches && !tappedOpen) {
               e.preventDefault();
               setTappedOpen(true);
@@ -99,65 +100,71 @@ function ProjectLogoCard({ project }: { project: ClientProject }) {
             }
             trackCtaInteraction(`Project Card Click: ${project.name}`, '/works');
           }}
-          className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ED292E] rounded-xl"
+          className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ED292E] rounded-lg"
         >
           {/* Original Logo Display Preserving Proportions & Colours */}
           <div
-            className={`h-44 w-full rounded-xl bg-white flex items-center justify-center overflow-hidden ${
-              project.id === 'suji-masala' ? 'p-1' : 'p-2'
+            className={`h-28 sm:h-40 lg:h-44 w-full rounded-lg sm:rounded-xl bg-white flex items-center justify-center overflow-hidden ${
+              project.id === 'suji-masala' ? 'p-1' : 'p-1.5 sm:p-2'
             }`}
           >
             {!logoFailed ? (
               <img
                 src={project.logoPath}
-                alt={`${project.name} official logo`}
+                alt={`${project.name} — ${project.sector} client logo`}
+                loading="lazy"
+                decoding="async"
                 onError={() => setLogoFailed(true)}
                 className={`h-full w-full object-contain transition-transform duration-200 ease-out ${
                   project.id === 'suji-masala'
-                    ? 'scale-[1.68] translate-y-[14%] group-hover:scale-[1.75]'
-                    : 'scale-[1.03] group-hover:scale-[1.08]'
+                    ? 'scale-[1.68] translate-y-[14%] group-hover:scale-[1.74]'
+                    : 'scale-[1.03] group-hover:scale-[1.06]'
                 }`}
                 referrerPolicy="no-referrer"
               />
             ) : (
-              <div className="text-center px-3">
-                <div className="text-sm font-bold text-[#090909]">{project.name}</div>
-                <div className="text-[11px] text-neutral-500 mt-1">
-                  Official logo placeholder ({project.displayDomain})
+              <div className="text-center px-2">
+                <div className="text-xs sm:text-sm font-bold text-[#090909]">{project.name}</div>
+                <div className="text-[10px] sm:text-[11px] text-neutral-500 mt-1">
+                  {project.displayDomain}
                 </div>
               </div>
             )}
           </div>
 
-          <div className="mt-4 space-y-1.5">
-            <div className="text-[11px] font-medium text-[#A0A0A0]">{project.sector}</div>
-            <h3 className="font-display text-lg font-bold text-white group-hover:text-[#ED292E] transition-colors">
+          <div className="mt-2.5 sm:mt-3.5 space-y-1">
+            <div className="text-[10px] sm:text-[11px] font-medium text-[#A0A0A0] truncate">
+              {project.sector}
+            </div>
+            <h3 className="font-display text-xs sm:text-base font-bold text-white group-hover:text-[#ED292E] transition-colors leading-snug">
               {project.name}
             </h3>
-            <p className="text-xs text-[#A0A0A0] leading-relaxed">{project.summary}</p>
+            <p className="text-[10px] sm:text-xs text-[#A0A0A0] leading-relaxed line-clamp-2 sm:line-clamp-3">
+              {project.summary}
+            </p>
           </div>
         </a>
 
-        {/* Always-accessible External Website Link (essential for mobile & keyboard users) */}
-        <div className="mt-5 pt-4 border-t border-[#292929] flex items-center justify-between gap-2">
+        {/* Always-accessible External Website Link */}
+        <div className="mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-[#292929] flex items-center justify-between gap-1.5">
           <a
             href={project.website}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackCtaInteraction(`Visit Website Link: ${project.name}`, '/works')}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:text-[#ED292E] transition-colors group/visit"
+            className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-semibold text-white hover:text-[#ED292E] transition-colors group/visit whitespace-nowrap"
           >
-            <span>Visit Website</span>
-            <ExternalLink className="w-3.5 h-3.5 transition-transform duration-200 group-hover/visit:translate-x-0.5 group-hover/visit:-translate-y-0.5" />
+            <span>Visit Site</span>
+            <ExternalLink className="w-3 h-3 sm:w-3.5 sm:h-3.5 transition-transform duration-200 group-hover/visit:translate-x-0.5 group-hover/visit:-translate-y-0.5" />
           </a>
 
           {tappedOpen && (
             <button
               type="button"
               onClick={() => setTappedOpen(false)}
-              className="text-[11px] text-[#A0A0A0] hover:text-white lg:hidden cursor-pointer"
+              className="text-[10px] text-[#A0A0A0] hover:text-white lg:hidden cursor-pointer"
             >
-              Close Preview
+              Close
             </button>
           )}
         </div>
@@ -186,63 +193,76 @@ export function OurWorksSection({
     <section
       id="works"
       data-scene="works"
-      className="relative py-20 sm:py-24 lg:py-32 border-t border-[#292929] bg-[#090909]/35 bg-studio-radial-alt"
+      className="relative py-10 sm:py-14 lg:py-20 border-t border-[#292929] bg-[#090909]/35 bg-studio-radial-alt"
     >
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-6 lg:px-12 space-y-14">
-        {/* Top Row: Narrative + Stats on Left, Morphing Portfolio/Industry Visual Stage on Right */}
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-7 sm:space-y-10">
+        {/* Top Row: Side-by-side Narrative + Morph Stage on Mobile & Desktop */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+          viewport={{ once: true, amount: 0.08 }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          className="grid grid-cols-12 gap-3 sm:gap-6 lg:gap-8 items-center"
         >
-          <div className="lg:col-span-7 space-y-5">
-            <div className="space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ED292E]">
-                Scene 04 · Our Works &amp; Industries
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
-                Verified client partnerships and industry specialization.
-              </h2>
-              <p className="text-base text-[#A0A0A0] max-w-2xl leading-relaxed">
-                Explore live client brands we represent and sector-specific digital growth frameworks
-                engineered for measurable business impact.
-              </p>
-            </div>
+          <div className="col-span-7 space-y-2.5 sm:space-y-4">
+            <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[#ED292E]">
+              Scene 04 · Our Works
+            </p>
+            <h2 className="font-display text-lg sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-[1.15]">
+              Verified client partnerships and industry specialization.
+            </h2>
+            <p className="text-[11px] sm:text-sm lg:text-base text-[#A0A0A0] max-w-2xl leading-relaxed line-clamp-3 sm:line-clamp-none">
+              Explore live client brands we represent and sector-specific digital growth frameworks
+              engineered for measurable business impact.
+            </p>
 
-            <div className="grid grid-cols-2 gap-4 max-w-md pt-1">
+            <div className="hidden sm:grid grid-cols-2 gap-3 max-w-sm pt-1">
               {worksStats.map((stat) => (
-                <TiltCard
+                <div
                   key={stat.label}
-                  maxTiltDeg={2.5}
-                  className="p-4 sm:p-5 rounded-xl bg-[#141414] border border-[#292929] hover:border-[#ED292E]/50 transition-colors"
+                  className="p-3.5 rounded-xl bg-[#141414] border border-[#292929] hover:border-[#ED292E]/50 transition-colors"
                 >
-                  <div className="text-2xl sm:text-3xl font-bold text-white">
+                  <div className="text-2xl font-bold text-white leading-none">
                     <AnimatedCounter target={stat.value} suffix={stat.suffix} />
                   </div>
-                  <div className="text-xs font-medium text-[#ED292E] mt-1">{stat.label}</div>
-                </TiltCard>
+                  <div className="text-[11px] font-medium text-[#ED292E] mt-1">{stat.label}</div>
+                </div>
               ))}
             </div>
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="col-span-5">
             <div
               data-motion-stage="works"
               aria-hidden="true"
-              className="w-full h-[195px] sm:h-[250px] lg:h-[310px]"
+              className="w-full h-[135px] sm:h-[205px] lg:h-[250px]"
             />
+          </div>
+
+          {/* Mobile compact side-by-side stat strip */}
+          <div className="col-span-12 sm:hidden grid grid-cols-2 gap-2.5 pt-1">
+            {worksStats.map((stat) => (
+              <div
+                key={stat.label}
+                className="px-3 py-2.5 rounded-lg bg-[#141414] border border-[#292929] flex items-baseline justify-between gap-2"
+              >
+                <span className="text-base font-bold text-white leading-none">
+                  <AnimatedCounter target={stat.value} suffix={stat.suffix} />
+                </span>
+                <span className="text-[10px] font-medium text-[#ED292E] truncate">
+                  {stat.label}
+                </span>
+              </div>
+            ))}
           </div>
         </motion.div>
 
         {/* Sub-Navigation Switcher: Projects | Industries */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-[#292929] pb-4">
-          <motion.button
+        <div className="flex items-center gap-2 border-b border-[#292929] pb-3">
+          <button
             type="button"
-            whileTap={{ scale: 0.96 }}
             onClick={() => onChangeTab('projects')}
-            className={`relative px-4 py-2.5 min-h-[40px] rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+            className={`relative px-3.5 sm:px-4 py-2 min-h-[38px] rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
               activeTab === 'projects'
                 ? 'text-white'
                 : 'bg-[#141414] text-[#A0A0A0] hover:text-white border border-[#292929] hover:border-[#444]'
@@ -251,17 +271,16 @@ export function OurWorksSection({
             {activeTab === 'projects' && (
               <motion.span
                 layoutId="works-subnav-active"
-                transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                 className="absolute inset-0 rounded-lg bg-[#ED292E]"
               />
             )}
             <span className="relative z-10">Projects ({CLIENT_PROJECTS.length})</span>
-          </motion.button>
-          <motion.button
+          </button>
+          <button
             type="button"
-            whileTap={{ scale: 0.96 }}
             onClick={() => onChangeTab('industries')}
-            className={`relative px-4 py-2.5 min-h-[40px] rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+            className={`relative px-3.5 sm:px-4 py-2 min-h-[38px] rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
               activeTab === 'industries'
                 ? 'text-white'
                 : 'bg-[#141414] text-[#A0A0A0] hover:text-white border border-[#292929] hover:border-[#444]'
@@ -270,241 +289,247 @@ export function OurWorksSection({
             {activeTab === 'industries' && (
               <motion.span
                 layoutId="works-subnav-active"
-                transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                 className="absolute inset-0 rounded-lg bg-[#ED292E]"
               />
             )}
             <span className="relative z-10">Industries ({INDUSTRIES_DATA.length})</span>
-          </motion.button>
+          </button>
         </div>
 
-        {/* TAB 1 vs TAB 2 with Smooth Cinematic Transitions */}
+        {/* TAB 1 vs TAB 2 */}
         <AnimatePresence mode="wait">
           {activeTab === 'projects' ? (
             <motion.div
               key="tab-projects"
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              className="space-y-16"
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="space-y-8 sm:space-y-10"
             >
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 pt-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4 pt-1">
                 {CLIENT_PROJECTS.map((project, idx) => (
                   <motion.div
                     key={project.id}
-                    initial={{ opacity: 0, y: 14 }}
+                    initial={{ opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{ duration: 0.45, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                    viewport={{ once: true, amount: 0.08 }}
+                    transition={{ duration: 0.3, delay: idx * 0.03, ease: [0.16, 1, 0.3, 1] }}
                   >
                     <ProjectLogoCard project={project} />
                   </motion.div>
                 ))}
               </div>
 
-            {/* Additional Portfolio Categories (Expandable Previews without fabricated case studies) */}
-            <div className="pt-8 border-t border-[#292929] space-y-6">
-              <div>
-                <h3 className="font-display text-2xl font-bold text-white">
-                  Creative &amp; Campaign Portfolio Categories
-                </h3>
-                <p className="text-sm text-[#A0A0A0] mt-1">
-                  Inspect our core creative disciplines. Full agency reel and client deck assets are
-                  presented live during discovery consultations.
-                </p>
-              </div>
+              {/* Additional Portfolio Categories */}
+              <div className="pt-6 border-t border-[#292929] space-y-4">
+                <div>
+                  <h3 className="font-display text-base sm:text-xl font-bold text-white">
+                    Creative &amp; Campaign Portfolio Categories
+                  </h3>
+                  <p className="text-[11px] sm:text-sm text-[#A0A0A0] mt-0.5">
+                    Inspect our core creative disciplines. Full agency reel and client deck assets
+                    are presented live during discovery consultations.
+                  </p>
+                </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {ADDITIONAL_PORTFOLIO_CATEGORIES.map((cat) => {
-                  const isOpen = expandedCategory === cat.id;
-                  return (
-                    <div
-                      key={cat.id}
-                      className="rounded-xl bg-[#141414] border border-[#292929] hover:border-[#ED292E]/50 hover:-translate-y-0.5 transition-all duration-200 overflow-hidden"
-                    >
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setExpandedCategory((prev) => (prev === cat.id ? null : cat.id))
-                        }
-                        className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[#1B1B1B] transition-colors"
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5">
+                  {ADDITIONAL_PORTFOLIO_CATEGORIES.map((cat) => {
+                    const isOpen = expandedCategory === cat.id;
+                    return (
+                      <div
+                        key={cat.id}
+                        className="rounded-xl bg-[#141414] border border-[#292929] hover:border-[#ED292E]/50 transition-colors overflow-hidden"
                       >
-                        <div>
-                          <div className="text-sm font-semibold text-white">{cat.title}</div>
-                          <div className="text-xs text-[#A0A0A0] mt-0.5">{cat.subtitle}</div>
-                        </div>
-                        <ChevronDown
-                          className={`w-4 h-4 text-[#A0A0A0] shrink-0 transition-transform duration-200 ${
-                            isOpen ? 'rotate-180 text-[#ED292E]' : ''
-                          }`}
-                        />
-                      </button>
-
-                      <AnimatePresence initial={false}>
-                        {isOpen && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                            className="overflow-hidden"
-                          >
-                            <div className="px-5 pb-5 pt-2 border-t border-[#292929] space-y-3">
-                              <p className="text-xs text-[#A0A0A0] leading-relaxed">{cat.statusNote}</p>
-                              <button
-                                type="button"
-                                onClick={() => onEnquireTopic(cat.title)}
-                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#ED292E] hover:text-white transition-colors cursor-pointer group"
-                              >
-                                <span>Request {cat.title} Credentials</span>
-                                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
-                              </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedCategory((prev) => (prev === cat.id ? null : cat.id))
+                          }
+                          className="w-full p-3 sm:p-4 text-left flex items-center justify-between gap-2 cursor-pointer hover:bg-[#1B1B1B] transition-colors"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-xs sm:text-sm font-semibold text-white leading-snug">
+                              {cat.title}
                             </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
+                            <div className="text-[10px] sm:text-xs text-[#A0A0A0] mt-0.5 truncate">
+                              {cat.subtitle}
+                            </div>
+                          </div>
+                          <ChevronDown
+                            className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#A0A0A0] shrink-0 transition-transform duration-200 ${
+                              isOpen ? 'rotate-180 text-[#ED292E]' : ''
+                            }`}
+                          />
+                        </button>
+
+                        <AnimatePresence initial={false}>
+                          {isOpen && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: 'auto', opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                              className="overflow-hidden"
+                            >
+                              <div className="px-3 sm:px-4 pb-3 sm:pb-4 pt-2 border-t border-[#292929] space-y-2">
+                                <p className="text-[10px] sm:text-xs text-[#A0A0A0] leading-relaxed">
+                                  {cat.statusNote}
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={() => onEnquireTopic(cat.title)}
+                                  className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-semibold text-[#ED292E] hover:text-white transition-colors cursor-pointer group"
+                                >
+                                  <span>Request Credentials</span>
+                                  <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5" />
+                                </button>
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="tab-industries"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="space-y-5 sm:space-y-6"
+            >
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+                {INDUSTRIES_DATA.map((ind) => {
+                  const isSelected = ind.id === selectedIndustry.id;
+                  return (
+                    <button
+                      key={ind.id}
+                      type="button"
+                      onClick={() => onSelectIndustryId(ind.id)}
+                      className={`p-3 sm:p-4 min-h-[60px] rounded-xl border text-left transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-[#1B1B1B] border-[#ED292E] text-white'
+                          : 'bg-[#141414] border-[#292929] text-[#A0A0A0] hover:text-white hover:border-[#ED292E]/50'
+                      }`}
+                    >
+                      <div className="font-display text-xs sm:text-base font-bold text-white">
+                        {ind.name}
+                      </div>
+                      <div className="text-[10px] sm:text-xs text-[#A0A0A0] mt-0.5 line-clamp-2">
+                        {ind.tagline}
+                      </div>
+                    </button>
                   );
                 })}
               </div>
-            </div>
-          </motion.div>
-          ) : (
-          <motion.div
-            key="tab-industries"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="space-y-8"
-          >
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              {INDUSTRIES_DATA.map((ind) => {
-                const isSelected = ind.id === selectedIndustry.id;
-                return (
-                  <motion.button
-                    key={ind.id}
-                    type="button"
-                    whileHover={{ y: -3 }}
-                    whileTap={{ scale: 0.97 }}
-                    transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                    onClick={() => onSelectIndustryId(ind.id)}
-                    className={`p-4 min-h-[76px] rounded-xl border text-left transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#1B1B1B] border-[#ED292E] text-white shadow-[0_8px_24px_-12px_rgba(237,41,46,0.45)]'
-                        : 'bg-[#141414] border-[#292929] text-[#A0A0A0] hover:text-white hover:border-[#ED292E]/50'
-                    }`}
-                  >
-                    <div className="font-display text-base font-bold text-white">{ind.name}</div>
-                    <div className="text-xs text-[#A0A0A0] mt-1 line-clamp-2">{ind.tagline}</div>
-                  </motion.button>
-                );
-              })}
-            </div>
 
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={selectedIndustry.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                className="rounded-2xl bg-[#141414] border border-[#292929] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch group/ind"
-              >
-                <div className="lg:col-span-5 relative min-h-[260px] bg-[#090909] overflow-hidden">
-                  <motion.img
-                    key={selectedIndustry.imagePath}
-                    initial={{ scale: 1.07, opacity: 0.5 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                    src={selectedIndustry.imagePath}
-                    alt={`${selectedIndustry.name} marketing showcase`}
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover/ind:scale-105"
-                    referrerPolicy="no-referrer"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#090909]/85 via-transparent to-transparent" />
-                  <div className="absolute bottom-5 left-5 right-5">
-                    <div className="text-xs font-semibold text-[#ED292E] uppercase tracking-wider">
-                      Industry Practice
-                    </div>
-                    <div className="font-display text-2xl font-bold text-white mt-0.5">
-                      {selectedIndustry.name}
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={selectedIndustry.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                  className="rounded-xl sm:rounded-2xl bg-[#141414] border border-[#292929] overflow-hidden grid grid-cols-12 items-stretch group/ind"
+                >
+                  <div className="col-span-4 sm:col-span-5 relative min-h-[160px] sm:min-h-[240px] bg-[#090909] overflow-hidden">
+                    <img
+                      key={selectedIndustry.imagePath}
+                      src={selectedIndustry.imagePath}
+                      alt={`${selectedIndustry.name} digital marketing services by Beacher Media Works`}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover/ind:scale-105"
+                      referrerPolicy="no-referrer"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#090909]/85 via-transparent to-transparent" />
+                    <div className="absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-4 sm:left-4 sm:right-4">
+                      <div className="text-[9px] sm:text-xs font-semibold text-[#ED292E] uppercase tracking-wider">
+                        Industry
+                      </div>
+                      <div className="font-display text-sm sm:text-2xl font-bold text-white leading-tight mt-0.5">
+                        {selectedIndustry.name}
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="lg:col-span-7 p-6 sm:p-8 space-y-6 flex flex-col justify-between">
-                  <div className="space-y-5">
-                    <p className="text-base text-[#A0A0A0] leading-relaxed">
-                      {selectedIndustry.introduction}
-                    </p>
+                  <div className="col-span-8 sm:col-span-7 p-3.5 sm:p-6 space-y-3 sm:space-y-4 flex flex-col justify-between">
+                    <div className="space-y-3">
+                      <p className="text-[11px] sm:text-sm lg:text-base text-[#A0A0A0] leading-relaxed">
+                        {selectedIndustry.introduction}
+                      </p>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
-                      <div>
-                        <h4 className="font-display text-xs font-semibold uppercase tracking-wider text-white mb-2.5">
-                          Marketing Requirements
-                        </h4>
-                        <ul className="space-y-2 text-xs text-[#A0A0A0]">
-                          {selectedIndustry.requirements.map((req) => (
-                            <li key={req} className="leading-relaxed">
-                              · {req}
-                            </li>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 pt-1">
+                        <div>
+                          <h4 className="font-display text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-white mb-1.5">
+                            Marketing Requirements
+                          </h4>
+                          <ul className="space-y-1 text-[10px] sm:text-xs text-[#A0A0A0]">
+                            {selectedIndustry.requirements.map((req) => (
+                              <li key={req} className="leading-relaxed">
+                                · {req}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div>
+                          <h4 className="font-display text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-white mb-1.5">
+                            Business Opportunities
+                          </h4>
+                          <ul className="space-y-1 text-[10px] sm:text-xs text-[#A0A0A0]">
+                            {selectedIndustry.opportunities.map((opp) => (
+                              <li key={opp} className="leading-relaxed">
+                                · {opp}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+
+                      <div className="hidden sm:block pt-3 border-t border-[#292929]">
+                        <div className="text-xs font-semibold uppercase tracking-wider text-white mb-1.5">
+                          Relevant Services
+                        </div>
+                        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#A0A0A0]">
+                          {selectedIndustry.relevantServices.map((srv, idx) => (
+                            <span key={srv}>
+                              {idx > 0 && <span className="mr-3 text-[#292929]">/</span>}
+                              {srv}
+                            </span>
                           ))}
-                        </ul>
-                      </div>
-
-                      <div>
-                        <h4 className="font-display text-xs font-semibold uppercase tracking-wider text-white mb-2.5">
-                          Business Opportunities
-                        </h4>
-                        <ul className="space-y-2 text-xs text-[#A0A0A0]">
-                          {selectedIndustry.opportunities.map((opp) => (
-                            <li key={opp} className="leading-relaxed">
-                              · {opp}
-                            </li>
-                          ))}
-                        </ul>
+                        </div>
                       </div>
                     </div>
 
-                    <div className="pt-4 border-t border-[#292929]">
-                      <div className="text-xs font-semibold uppercase tracking-wider text-white mb-2">
-                        Relevant Services
-                      </div>
-                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#A0A0A0]">
-                        {selectedIndustry.relevantServices.map((srv, idx) => (
-                          <span key={srv}>
-                            {idx > 0 && <span className="mr-4 text-[#292929]">/</span>}
-                            {srv}
-                          </span>
-                        ))}
-                      </div>
+                    <div className="pt-2.5 sm:pt-3 border-t border-[#292929] flex flex-wrap items-center justify-between gap-2">
+                      <span className="hidden sm:inline text-xs text-[#A0A0A0]">
+                        Tailored campaigns for {selectedIndustry.name} businesses
+                      </span>
+                      <MagneticButton
+                        onClick={() => {
+                          trackCtaInteraction(
+                            `Industry Enquiry: ${selectedIndustry.name}`,
+                            '/works/industries'
+                          );
+                          onEnquireTopic(`${selectedIndustry.name} Marketing`);
+                        }}
+                        className="inline-flex items-center px-3 sm:px-4 py-2 rounded-lg bg-[#ED292E] hover:bg-[#d12025] text-white text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer"
+                      >
+                        <span>Discuss {selectedIndustry.name}</span>
+                        <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                      </MagneticButton>
                     </div>
                   </div>
-
-                  <div className="pt-4 border-t border-[#292929] flex flex-wrap items-center justify-between gap-4">
-                    <span className="text-xs text-[#A0A0A0]">
-                      Tailored campaigns for {selectedIndustry.name} businesses
-                    </span>
-                    <MagneticButton
-                      onClick={() => {
-                        trackCtaInteraction(
-                          `Industry Enquiry: ${selectedIndustry.name}`,
-                          '/works/industries'
-                        );
-                        onEnquireTopic(`${selectedIndustry.name} Marketing`);
-                      }}
-                      className="inline-flex items-center px-5 py-2.5 rounded-lg bg-[#ED292E] hover:bg-[#d12025] text-white text-xs font-semibold transition-colors cursor-pointer"
-                    >
-                      <span>Discuss {selectedIndustry.name} Growth</span>
-                      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
-                    </MagneticButton>
-                  </div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </motion.div>
+                </motion.div>
+              </AnimatePresence>
+            </motion.div>
           )}
         </AnimatePresence>
       </div>

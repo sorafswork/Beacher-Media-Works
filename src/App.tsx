@@ -1,7 +1,4 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import Lenis from 'lenis';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Navbar } from './components/Navbar';
 import { ThemeMorphStage } from './components/ThemeMorphStage';
 import { AnimatedDigitalBackground } from './components/AnimatedDigitalBackground';
@@ -18,8 +15,7 @@ import { Footer } from './components/Footer';
 import { SplashScreen } from './components/SplashScreen';
 import { FloatingPromoBanner } from './components/FloatingPromoBanner';
 import { initAnalytics, trackPageView } from './lib/analytics';
-
-gsap.registerPlugin(ScrollTrigger);
+import { applyRouteSeo, type SeoRouteKey } from './lib/seo';
 
 const SECTION_IDS = ['home', 'about', 'services', 'works', 'review', 'faq', 'contact'] as const;
 
@@ -34,7 +30,6 @@ export default function App() {
   });
 
   const [activeSection, setActiveSection] = useState<string>('home');
-  const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [selectedServiceId, setSelectedServiceId] = useState<string>('social-media-management');
   const [worksTab, setWorksTab] = useState<'projects' | 'industries'>('projects');
   const [selectedIndustryId, setSelectedIndustryId] = useState<string>('real-estate');
@@ -42,72 +37,48 @@ export default function App() {
   const [splashDone, setSplashDone] = useState<boolean>(() => isAdminRoute);
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
 
-  const lenisRef = useRef<Lenis | null>(null);
+  // Ref-based scroll progress so scrolling NEVER triggers React re-renders
+  const scrollProgressRef = useRef<number>(0);
   const lastTrackedSectionRef = useRef<string>('');
 
-  // Initialize GA4 & Microsoft Clarity
+  // Initialize GA4, Microsoft Clarity & dynamic SEO metadata
   useEffect(() => {
     initAnalytics();
     trackPageView(window.location.pathname || '/');
-  }, []);
+    applyRouteSeo(isAdminRoute ? 'admin' : 'home');
+  }, [isAdminRoute]);
 
-  // Initialize Lenis + GSAP ScrollTrigger for continuous 3D storytelling
+  // Fast passive scroll progress & lightweight section observer (zero Lenis/scroll-jacking)
   useEffect(() => {
     if (isAdminRoute) return;
 
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const updateProgress = () => {
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      scrollProgressRef.current = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    };
+    updateProgress();
 
-    let lenis: Lenis | null = null;
-    let rafCallback: ((time: number) => void) | null = null;
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress, { passive: true });
 
-    if (!prefersReducedMotion) {
-      lenis = new Lenis({
-        duration: 1.15,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        smoothWheel: true,
-      });
-      lenisRef.current = lenis;
-
-      lenis.on('scroll', () => {
-        ScrollTrigger.update();
-      });
-
-      rafCallback = (time: number) => {
-        lenis?.raf(time * 1000);
-      };
-      gsap.ticker.add(rafCallback);
-      gsap.ticker.lagSmoothing(0);
-    }
-
-    const trigger = ScrollTrigger.create({
-      trigger: document.documentElement,
-      start: 'top top',
-      end: 'bottom bottom',
-      scrub: true,
-      onUpdate: (self) => {
-        setScrollProgress(self.progress);
-      },
-    });
-
-    // Track active section with IntersectionObserver
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
             const id = entry.target.getAttribute('id');
-            if (id) {
+            if (id && lastTrackedSectionRef.current !== id) {
+              lastTrackedSectionRef.current = id;
               setActiveSection(id);
-              if (lastTrackedSectionRef.current !== id) {
-                lastTrackedSectionRef.current = id;
-                trackPageView(`/#${id}`, `Beacher Media Works — ${id.toUpperCase()}`);
-              }
+              applyRouteSeo(id as SeoRouteKey);
+              trackPageView(`/#${id}`, `Beacher Media Works — ${id.toUpperCase()}`);
             }
           }
         }
       },
-      { rootMargin: '-40% 0px -45% 0px' }
+      { rootMargin: '-38% 0px -48% 0px' }
     );
 
     SECTION_IDS.forEach((id) => {
@@ -117,10 +88,8 @@ export default function App() {
 
     return () => {
       observer.disconnect();
-      trigger.kill();
-      if (rafCallback) gsap.ticker.remove(rafCallback);
-      lenis?.destroy();
-      lenisRef.current = null;
+      window.removeEventListener('scroll', updateProgress);
+      window.removeEventListener('resize', updateProgress);
     };
   }, [isAdminRoute]);
 
@@ -128,11 +97,9 @@ export default function App() {
     const el = document.getElementById(sectionId);
     if (!el) return;
     setActiveSection(sectionId === 'packages' ? 'services' : sectionId);
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset: -64, duration: 1.05 });
-    } else {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    const headerOffset = window.innerWidth < 640 ? 58 : 66;
+    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerOffset);
+    window.scrollTo({ top, behavior: 'smooth' });
   }, []);
 
   const handleEnquireTopic = useCallback(
@@ -147,6 +114,7 @@ export default function App() {
     setIsAdminRoute(true);
     window.history.pushState({}, '', '/admin');
     window.scrollTo({ top: 0 });
+    applyRouteSeo('admin');
     trackPageView('/admin', 'Beacher Media Works — Admin Portal');
   }, []);
 
@@ -154,10 +122,11 @@ export default function App() {
     setIsAdminRoute(false);
     window.history.pushState({}, '', '/');
     window.scrollTo({ top: 0 });
+    applyRouteSeo('home');
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#090909] text-white relative overflow-x-hidden selection:bg-[#ED292E] selection:text-white">
+    <div className="min-h-screen bg-[#090909] text-white relative overflow-x-clip selection:bg-[#ED292E] selection:text-white">
       <Navbar
         activeSection={activeSection}
         onNavigateSection={navigateToSection}
@@ -179,7 +148,7 @@ export default function App() {
         <AdminDashboard onBackToSite={exitAdmin} />
       ) : (
         <>
-          {/* Foreground Theme Morph Stage: Logo -> Particles -> Laptop -> Services -> Industries -> Contact */}
+          {/* Optimized Dual-Layer Theme Morph Stage (zero scroll reflow, reduced smooth particles) */}
           <ThemeMorphStage
             ready={splashDone}
             hidden={mobileNavOpen}
@@ -188,10 +157,10 @@ export default function App() {
             selectedServiceId={selectedServiceId}
           />
 
-          {/* Scroll-Reactive Animated Digital Background */}
-          <AnimatedDigitalBackground scrollProgress={scrollProgress} />
+          {/* Lightweight 30fps Ambient Digital Network Backdrop */}
+          <AnimatedDigitalBackground scrollProgressRef={scrollProgressRef} />
 
-          {/* Main 7-Scene Storytelling Journey */}
+          {/* Main 7-Scene Compact Storytelling Journey */}
           <main className="relative z-10">
             <HeroSection
               onExploreServices={() => navigateToSection('services')}

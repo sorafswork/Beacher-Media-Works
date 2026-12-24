@@ -192,9 +192,142 @@ function escapeCsvCell(value: unknown): string {
   return str;
 }
 
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function resolvePublicOrigin(req: Request): string {
+  const configured = process.env.APP_URL?.trim().replace(/\/+$/, '');
+  if (
+    configured &&
+    configured !== 'MY_APP_URL' &&
+    /^https?:\/\//i.test(configured)
+  ) {
+    return configured;
+  }
+  const forwardedProto = String(req.headers['x-forwarded-proto'] || '')
+    .split(',')[0]
+    .trim();
+  const proto = forwardedProto || (req.secure ? 'https' : 'http');
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || `localhost:${PORT}`)
+    .split(',')[0]
+    .trim();
+  return `${proto}://${host}`;
+}
+
+function injectSeoIntoHtml(html: string, req: Request, isAdminPath: boolean): string {
+  const origin = resolvePublicOrigin(req);
+  const canonicalUrl = `${origin}${isAdminPath ? '/admin' : '/'}`;
+  const ogImageUrl = `${origin}/og-image.jpg`;
+  const logoUrl = `${origin}/assets/clients/beacher_logo_transparent.png`;
+
+  let output = html
+    .replace(
+      /<!--\s*CANONICAL_LINK\s*-->/i,
+      `<link rel="canonical" href="${escapeHtmlAttr(canonicalUrl)}" />`
+    )
+    .replace(
+      /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:url" content="${escapeHtmlAttr(canonicalUrl)}" />`
+    )
+    .replace(
+      /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:image" content="${escapeHtmlAttr(ogImageUrl)}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="twitter:image" content="${escapeHtmlAttr(ogImageUrl)}" />`
+    )
+    .replace(/"\/assets\/clients\/beacher_logo_transparent\.png"/g, `"${escapeHtmlAttr(logoUrl)}"`)
+    .replace(/"\/og-image\.jpg"/g, `"${escapeHtmlAttr(ogImageUrl)}"`)
+    .replace(/"@id": "#organization"/g, `"@id": "${escapeHtmlAttr(origin)}/#organization", "url": "${escapeHtmlAttr(origin)}/"`)
+    .replace(/"@id": "#website"/g, `"@id": "${escapeHtmlAttr(origin)}/#website", "url": "${escapeHtmlAttr(origin)}/"`)
+    .replace(/"@id": "#faq"/g, `"@id": "${escapeHtmlAttr(origin)}/#faq"`);
+
+  if (isAdminPath) {
+    output = output
+      .replace(
+        /<title>[^<]*<\/title>/i,
+        '<title>Admin Portal | Beacher Media Works</title>'
+      )
+      .replace(
+        /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+        '<meta name="robots" content="noindex, nofollow, noarchive" />'
+      );
+  }
+
+  return output;
+}
+
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '64kb' }));
+
+  // Technical SEO & Security Response Headers
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    if (req.path.startsWith('/api/') || req.path === '/admin' || req.path.startsWith('/admin/')) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    }
+    next();
+  });
+
+  // Safe 301 Redirects for duplicate homepage paths
+  app.get(['/home', '/index.html'], (_req: Request, res: Response) => {
+    res.redirect(301, '/');
+  });
+
+  // Dynamic robots.txt with full sitemap URL
+  app.get('/robots.txt', (req: Request, res: Response) => {
+    const origin = resolvePublicOrigin(req);
+    const body = [
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /admin',
+      'Disallow: /api/',
+      '',
+      `Sitemap: ${origin}/sitemap.xml`,
+      '',
+    ].join('\n');
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(body);
+  });
+
+  // Dynamic sitemap.xml with valid public canonical URL & verified image entries
+  app.get('/sitemap.xml', (req: Request, res: Response) => {
+    const origin = resolvePublicOrigin(req);
+    const today = new Date().toISOString().split('T')[0];
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>${escapeHtmlAttr(origin)}/</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>${escapeHtmlAttr(origin)}/og-image.jpg</image:loc>
+      <image:title>Beacher Media Works Creative Studio</image:title>
+      <image:caption>Digital marketing, SEO, branding, and video production agency in Chennai</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>${escapeHtmlAttr(origin)}/assets/clients/beacher_logo_transparent.png</image:loc>
+      <image:title>Beacher Media Works Logo</image:title>
+    </image:image>
+  </url>
+</urlset>
+`;
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(xml);
+  });
 
   // Health endpoint
   app.get('/api/health', (_req: Request, res: Response) => {
@@ -559,9 +692,34 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req: Request, res: Response) => {
-      res.sendFile(path.resolve(distDir, 'index.html'));
+    const indexHtmlPath = path.resolve(distDir, 'index.html');
+    const cachedIndexHtml = fs.existsSync(indexHtmlPath)
+      ? fs.readFileSync(indexHtmlPath, 'utf8')
+      : '';
+
+    app.use(
+      '/assets',
+      express.static(path.resolve(distDir, 'assets'), {
+        maxAge: '30d',
+        immutable: false,
+      })
+    );
+    app.use(
+      express.static(distDir, {
+        index: false,
+        maxAge: '7d',
+      })
+    );
+    app.get('*', (req: Request, res: Response) => {
+      const isAdminPath = req.path === '/admin' || req.path.startsWith('/admin/');
+      if (isAdminPath) {
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+      }
+      res.setHeader('Cache-Control', 'no-cache');
+      const rawHtml =
+        cachedIndexHtml ||
+        (fs.existsSync(indexHtmlPath) ? fs.readFileSync(indexHtmlPath, 'utf8') : '');
+      res.type('html').send(injectSeoIntoHtml(rawHtml, req, isAdminPath));
     });
   }
 

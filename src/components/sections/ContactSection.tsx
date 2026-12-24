@@ -96,117 +96,115 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
     <section
       id="contact"
       data-scene="contact"
-      className="relative py-20 lg:py-32 border-t border-[#292929] bg-[#141414]/42 bg-studio-radial"
+      className="relative py-10 sm:py-14 lg:py-20 border-t border-[#292929] bg-[#141414]/42 bg-studio-radial"
     >
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-6 lg:px-12 space-y-16 lg:space-y-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10 sm:space-y-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 items-start">
           {/* Left Column: Direct Call, WhatsApp & Brand Closing */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 space-y-8"
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-5 space-y-5 sm:space-y-6"
           >
-            <div className="space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ED292E]">
-                Scene 07 · Connection
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
-                Let&apos;s build your next brand chapter.
-              </h2>
-              <p className="text-base text-[#A0A0A0] leading-relaxed">
-                Reach out directly via WhatsApp, phone call, or the project enquiry form to discuss
-                your marketing goals and package requirements.
-              </p>
+            <div className="grid grid-cols-12 lg:grid-cols-1 gap-3 sm:gap-4 items-center">
+              <div className="col-span-7 lg:col-span-1 space-y-2 sm:space-y-3">
+                <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[#ED292E]">
+                  Scene 07 · Connection
+                </p>
+                <h2 className="font-display text-lg sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-[1.15]">
+                  Let&apos;s build your next brand chapter.
+                </h2>
+                <p className="text-[11px] sm:text-sm lg:text-base text-[#A0A0A0] leading-relaxed">
+                  Reach out directly via WhatsApp, phone call, or the project enquiry form to
+                  discuss your marketing goals and package requirements.
+                </p>
+              </div>
+
+              <div className="col-span-5 lg:col-span-1">
+                <div
+                  data-motion-stage="contact"
+                  aria-hidden="true"
+                  className="w-full h-[120px] sm:h-[175px] lg:h-[200px]"
+                />
+              </div>
             </div>
 
-            <div
-              data-motion-stage="contact"
-              aria-hidden="true"
-              className="w-full h-[195px] sm:h-[215px] lg:h-[235px]"
-            />
-
-            {/* Direct Contact Actions */}
-            <div className="space-y-4">
-              <motion.a
+            {/* Direct Contact Actions: Side-by-side on mobile */}
+            <div className="grid grid-cols-2 lg:grid-cols-1 gap-2.5 sm:gap-3">
+              <a
                 href={siteConfig.contact.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackCtaInteraction('Contact WhatsApp Click', '/contact')}
-                whileHover={{ y: -3, x: 2 }}
-                whileTap={{ scale: 0.985 }}
-                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                className="group w-full min-h-[76px] p-4 sm:p-5 rounded-xl bg-[#1B1B1B] hover:bg-[#222226] border border-[#292929] hover:border-[#ED292E] hover:shadow-[0_12px_28px_-12px_rgba(237,41,46,0.35)] transition-[background-color,border-color,box-shadow] flex items-center justify-between gap-4"
+                className="group w-full min-h-[62px] p-3 sm:p-4 rounded-xl bg-[#1B1B1B] hover:bg-[#222226] border border-[#292929] hover:border-[#ED292E] transition-colors flex items-center justify-between gap-2.5"
               >
-                <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-                  <div className="w-11 h-11 rounded-lg bg-[#ED292E] text-white flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
-                    <MessageCircle className="w-5 h-5" />
+                <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#ED292E] text-white flex items-center justify-center shrink-0">
+                    <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-white group-hover:text-[#ED292E] transition-colors">
-                      WhatsApp Direct Chat
+                    <div className="text-xs sm:text-sm font-semibold text-white group-hover:text-[#ED292E] transition-colors truncate">
+                      WhatsApp Chat
                     </div>
-                    <div className="text-xs text-[#A0A0A0] truncate">
-                      Instant message on {siteConfig.contact.phoneDisplay}
-                    </div>
-                  </div>
-                </div>
-                <span className="text-xs font-semibold text-[#ED292E] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5">
-                  Open Chat →
-                </span>
-              </motion.a>
-
-              <motion.a
-                href={siteConfig.contact.callUrl}
-                onClick={() => trackCtaInteraction('Contact Direct Call Click', '/contact')}
-                whileHover={{ y: -3, x: 2 }}
-                whileTap={{ scale: 0.985 }}
-                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                className="group w-full min-h-[76px] p-4 sm:p-5 rounded-xl bg-[#1B1B1B] hover:bg-[#222226] border border-[#292929] hover:border-[#ED292E] hover:shadow-[0_12px_28px_-12px_rgba(237,41,46,0.3)] transition-[background-color,border-color,box-shadow] flex items-center justify-between gap-4"
-              >
-                <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-                  <div className="w-11 h-11 rounded-lg bg-[#141414] border border-[#292929] group-hover:border-[#ED292E]/60 text-white flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
-                    <Phone className="w-5 h-5 text-[#ED292E]" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-sm font-semibold text-white group-hover:text-[#ED292E] transition-colors">
-                      Direct Call
-                    </div>
-                    <div className="text-sm font-mono-tabular text-[#A0A0A0]">
+                    <div className="text-[10px] sm:text-xs text-[#A0A0A0] truncate">
                       {siteConfig.contact.phoneDisplay}
                     </div>
                   </div>
                 </div>
-                <span className="text-xs font-semibold text-white group-hover:text-[#ED292E] shrink-0 transition-all duration-200 group-hover:translate-x-0.5">
+                <span className="hidden sm:inline text-xs font-semibold text-[#ED292E] shrink-0">
+                  Open Chat →
+                </span>
+              </a>
+
+              <a
+                href={siteConfig.contact.callUrl}
+                onClick={() => trackCtaInteraction('Contact Direct Call Click', '/contact')}
+                className="group w-full min-h-[62px] p-3 sm:p-4 rounded-xl bg-[#1B1B1B] hover:bg-[#222226] border border-[#292929] hover:border-[#ED292E] transition-colors flex items-center justify-between gap-2.5"
+              >
+                <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#141414] border border-[#292929] group-hover:border-[#ED292E]/60 text-white flex items-center justify-center shrink-0">
+                    <Phone className="w-4 h-4 sm:w-5 sm:h-5 text-[#ED292E]" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs sm:text-sm font-semibold text-white group-hover:text-[#ED292E] transition-colors truncate">
+                      Direct Call
+                    </div>
+                    <div className="text-[10px] sm:text-xs font-mono-tabular text-[#A0A0A0] truncate">
+                      {siteConfig.contact.phoneDisplay}
+                    </div>
+                  </div>
+                </div>
+                <span className="hidden sm:inline text-xs font-semibold text-white group-hover:text-[#ED292E] shrink-0">
                   Call Now →
                 </span>
-              </motion.a>
+              </a>
+            </div>
 
-              <div className="pt-2 space-y-2.5">
-                <div className="text-xs font-semibold uppercase tracking-[0.16em] text-[#A0A0A0]">
-                  Follow Beacher Media Works
-                </div>
-                <SocialLinks source="/contact" showLabels />
+            <div className="pt-1 space-y-2">
+              <div className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-[#A0A0A0]">
+                Follow Beacher Media Works
               </div>
+              <SocialLinks source="/contact" showLabels />
             </div>
           </motion.div>
 
           {/* Right Column: Contact Form */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.35, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-7"
           >
             <form
               onSubmit={handleSubmit}
-              className="rounded-2xl bg-[#090909]/95 border border-[#292929] p-5 sm:p-8 space-y-5 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.9)]"
+              className="rounded-xl sm:rounded-2xl bg-[#090909]/95 border border-[#292929] p-4 sm:p-6 space-y-3.5 sm:space-y-4 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.9)]"
             >
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
                 <div>
-                  <label htmlFor="contact-fullname" className="block text-xs font-medium text-[#A0A0A0] mb-2">
+                  <label htmlFor="contact-fullname" className="block text-[11px] sm:text-xs font-medium text-[#A0A0A0] mb-1.5">
                     Full Name *
                   </label>
                   <input
@@ -217,12 +215,12 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Your full name"
-                    className="clarity-mask w-full min-h-[44px] px-4 py-3 rounded-lg bg-[#141414] border border-[#292929] text-sm text-white placeholder-[#666] transition-colors focus:outline-none focus:border-[#ED292E] focus:ring-1 focus:ring-[#ED292E]/40"
+                    className="clarity-mask w-full min-h-[40px] sm:min-h-[44px] px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-[#141414] border border-[#292929] text-xs sm:text-sm text-white placeholder-[#666] transition-colors focus:outline-none focus:border-[#ED292E] focus:ring-1 focus:ring-[#ED292E]/40"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="contact-company" className="block text-xs font-medium text-[#A0A0A0] mb-2">
+                  <label htmlFor="contact-company" className="block text-[11px] sm:text-xs font-medium text-[#A0A0A0] mb-1.5">
                     Company Name
                   </label>
                   <input
@@ -230,15 +228,15 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                     type="text"
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
-                    placeholder="Your business or brand"
-                    className="w-full min-h-[44px] px-4 py-3 rounded-lg bg-[#141414] border border-[#292929] text-sm text-white placeholder-[#666] transition-colors focus:outline-none focus:border-[#ED292E] focus:ring-1 focus:ring-[#ED292E]/40"
+                    placeholder="Your brand"
+                    className="w-full min-h-[40px] sm:min-h-[44px] px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-[#141414] border border-[#292929] text-xs sm:text-sm text-white placeholder-[#666] transition-colors focus:outline-none focus:border-[#ED292E] focus:ring-1 focus:ring-[#ED292E]/40"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
                 <div>
-                  <label htmlFor="contact-mobile" className="block text-xs font-medium text-[#A0A0A0] mb-2">
+                  <label htmlFor="contact-mobile" className="block text-[11px] sm:text-xs font-medium text-[#A0A0A0] mb-1.5">
                     Mobile Number *
                   </label>
                   <input
@@ -248,13 +246,13 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                     data-clarity-mask="true"
                     value={mobileNumber}
                     onChange={(e) => setMobileNumber(e.target.value)}
-                    placeholder="e.g. 98400 13535"
-                    className="clarity-mask w-full min-h-[44px] px-4 py-3 rounded-lg bg-[#141414] border border-[#292929] text-sm text-white placeholder-[#666] transition-colors focus:outline-none focus:border-[#ED292E] focus:ring-1 focus:ring-[#ED292E]/40"
+                    placeholder="98400 13535"
+                    className="clarity-mask w-full min-h-[40px] sm:min-h-[44px] px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-[#141414] border border-[#292929] text-xs sm:text-sm text-white placeholder-[#666] transition-colors focus:outline-none focus:border-[#ED292E] focus:ring-1 focus:ring-[#ED292E]/40"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="contact-email" className="block text-xs font-medium text-[#A0A0A0] mb-2">
+                  <label htmlFor="contact-email" className="block text-[11px] sm:text-xs font-medium text-[#A0A0A0] mb-1.5">
                     Email *
                   </label>
                   <input
@@ -265,20 +263,20 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@company.com"
-                    className="clarity-mask w-full min-h-[44px] px-4 py-3 rounded-lg bg-[#141414] border border-[#292929] text-sm text-white placeholder-[#666] transition-colors focus:outline-none focus:border-[#ED292E] focus:ring-1 focus:ring-[#ED292E]/40"
+                    className="clarity-mask w-full min-h-[40px] sm:min-h-[44px] px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-[#141414] border border-[#292929] text-xs sm:text-sm text-white placeholder-[#666] transition-colors focus:outline-none focus:border-[#ED292E] focus:ring-1 focus:ring-[#ED292E]/40"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="contact-service" className="block text-xs font-medium text-[#A0A0A0] mb-2">
+                <label htmlFor="contact-service" className="block text-[11px] sm:text-xs font-medium text-[#A0A0A0] mb-1.5">
                   Service Interested In *
                 </label>
                 <select
                   id="contact-service"
                   value={serviceInterestedIn}
                   onChange={(e) => setServiceInterestedIn(e.target.value)}
-                  className="w-full min-h-[44px] px-4 py-3 rounded-lg bg-[#141414] border border-[#292929] text-sm text-white transition-colors focus:outline-none focus:border-[#ED292E] focus:ring-1 focus:ring-[#ED292E]/40"
+                  className="w-full min-h-[40px] sm:min-h-[44px] px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-[#141414] border border-[#292929] text-xs sm:text-sm text-white transition-colors focus:outline-none focus:border-[#ED292E] focus:ring-1 focus:ring-[#ED292E]/40"
                 >
                   {DEDICATED_SERVICES.map((s) => (
                     <option key={s.id} value={s.title}>
@@ -299,25 +297,25 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
               </div>
 
               <div>
-                <label htmlFor="contact-message" className="block text-xs font-medium text-[#A0A0A0] mb-2">
+                <label htmlFor="contact-message" className="block text-[11px] sm:text-xs font-medium text-[#A0A0A0] mb-1.5">
                   Message *
                 </label>
                 <textarea
                   id="contact-message"
                   required
-                  rows={4}
+                  rows={3}
                   data-clarity-mask="true"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Tell us about your brand, campaign objectives, or timeline..."
-                  className="clarity-mask w-full px-4 py-3 rounded-lg bg-[#141414] border border-[#292929] text-sm text-white placeholder-[#666] transition-colors focus:outline-none focus:border-[#ED292E] focus:ring-1 focus:ring-[#ED292E]/40"
+                  className="clarity-mask w-full px-3 sm:px-4 py-2.5 rounded-lg bg-[#141414] border border-[#292929] text-xs sm:text-sm text-white placeholder-[#666] transition-colors focus:outline-none focus:border-[#ED292E] focus:ring-1 focus:ring-[#ED292E]/40"
                 />
               </div>
 
               {statusMessage && (
                 <div
                   role="status"
-                  className={`p-4 rounded-xl border text-xs flex items-start gap-2.5 ${
+                  className={`p-3 rounded-xl border text-xs flex items-start gap-2.5 ${
                     statusMessage.type === 'success'
                       ? 'bg-emerald-950/40 border-emerald-800 text-emerald-200'
                       : 'bg-red-950/40 border-red-800 text-red-200'
@@ -335,9 +333,9 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
               <MagneticButton
                 type="submit"
                 disabled={submitting}
-                className="w-full min-h-[48px] py-3.5 px-6 rounded-lg bg-[#ED292E] hover:bg-[#d12025] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center justify-center transition-colors cursor-pointer"
+                className="w-full min-h-[44px] py-3 px-6 rounded-lg bg-[#ED292E] hover:bg-[#d12025] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center transition-colors cursor-pointer"
               >
-                <Send className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <Send className="w-4 h-4" />
                 <span>{submitting ? 'Sending Enquiry...' : 'Submit Enquiry'}</span>
               </MagneticButton>
             </form>
@@ -346,19 +344,18 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
 
         {/* Closing Signature: Transparent Beacher Media Works Logo & Tagline */}
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="pt-12 border-t border-[#292929] flex flex-col items-center text-center space-y-3"
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          className="pt-8 sm:pt-10 border-t border-[#292929] flex flex-col items-center text-center"
         >
-          <motion.img
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.98 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          <img
             src={siteConfig.logoPath}
-            alt="Beacher Media Works"
-            className="h-40 sm:h-52 lg:h-60 w-auto max-w-[90vw] object-contain"
+            alt="Beacher Media Works — From Your Passion to People's Hearts."
+            loading="lazy"
+            decoding="async"
+            className="h-32 sm:h-44 lg:h-52 w-auto max-w-[88vw] object-contain transition-transform duration-200 hover:scale-[1.03]"
             referrerPolicy="no-referrer"
           />
         </motion.div>

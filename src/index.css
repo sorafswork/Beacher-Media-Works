@@ -16,13 +16,12 @@
     background-color: #090909;
     color: #ffffff;
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    scroll-behavior: smooth;
   }
 
   body {
     background-color: #090909;
     color: #ffffff;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, .font-display {
